@@ -1,0 +1,1 @@
+Bộ công cụ mã nguồn có thêm bản Admin cài riêng để hiệu đính trên điện thoại: tự lưu, thêm/tách/ghép/xóa mục, hoàn tác/làm lại và xuất/nhập tệp hiệu đính. Có công cụ nhận nhiều đợt sửa từ điện thoại để build lại dữ liệu, giữ ID và dấu vết nguồn.

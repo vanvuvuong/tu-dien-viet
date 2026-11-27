@@ -1,0 +1,16 @@
+Từ điển Việt là bộ đọc từ điển và thuật ngữ ngoại tuyến cho Android 6.0 trở lên.
+
+• Tra đầu mục có dấu hoặc không dấu, tìm trong phần giải nghĩa.
+• Duyệt chỉ mục chữ cái, phân biệt A/Ă/Â, D/Đ, O/Ô/Ơ và U/Ư.
+• Từ của ngày; thẻ khám phá có Quay lại theo lịch sử, nhảy Ngẫu nhiên và Tiếp theo theo danh sách. Có vuốt tiến/lùi và nhớ vị trí.
+• Lưu từ yêu thích, xem lịch sử và viết ghi chú cá nhân.
+• Sao lưu, khôi phục ghi chú và từ đã lưu bằng tệp JSON.
+• Chỉnh cỡ chữ bằng thanh trượt, giao diện sáng/tối.
+• Đọc đầu mục hoặc đọc/dừng giải nghĩa ngay cạnh nội dung, bằng giọng Việt ngoại tuyến của hệ thống. Đổi từ sẽ dừng lượt đọc cũ.
+• Bảng chữ viết tắt và hướng dẫn đọc cấu trúc mục từ, có nút quay lại danh sách.
+
+Bản F-Droid đi kèm bộ từ vựng mở về tra cứu, ngôn ngữ và công nghệ do dự án biên soạn theo CC0-1.0. Có thể nhập thêm bộ từ điển JSONL của riêng bạn qua trình chọn tệp Android. Bản quét và OCR của sách riêng không được đóng gói trong bản này.
+
+Ứng dụng không yêu cầu tài khoản, không chứa quảng cáo và không yêu cầu quyền Internet. Chức năng đọc thành tiếng cần một bộ đọc và giọng Việt ngoại tuyến trên điện thoại.
+
+Mã nguồn: AGPL-3.0-or-later.

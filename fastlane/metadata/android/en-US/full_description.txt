@@ -1,0 +1,8 @@
+An offline dictionary and vocabulary reader for Android 6.0 and later.
+
+Search with or without Vietnamese diacritics, browse the alphabet index, or explore a daily word. Browsing cards offer Back history, a separate Random jump and ordered Next navigation, with swipe controls and position restored after restart. Save favorites, keep personal notes, and back up or restore notes using JSON files. Adjust the font size and light/dark appearance. Optional speech uses an installed offline Vietnamese system voice: read a headword or read/stop its definition directly beside the text. Switching entries stops the old reading.
+
+Includes an abbreviation reference and a guide to dictionary entries, with Back controls to return to their menus. The F-Droid flavor bundles only a newly authored CC0 vocabulary about language, reference work and technology. Additional user-owned dictionaries can be imported as JSONL files through Android's document picker. Private book scans and OCR are not bundled.
+
+No account, advertisements or Internet permission is required.
+Application source: AGPL-3.0-or-later. Bundled open vocabulary: CC0-1.0.

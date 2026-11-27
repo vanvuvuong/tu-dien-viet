@@ -1,0 +1,18 @@
+.tooling/
+.cache/
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.jks
+*.keystore
+__pycache__/
+data/raw/
+data/processed/
+data/reports/
+dist/
+/app/src/main/assets/
+/data/samples/
+/data/review/
+/Từ điển Tiếng Việt.html
+/Từ điển Tiếng Việt.pdf

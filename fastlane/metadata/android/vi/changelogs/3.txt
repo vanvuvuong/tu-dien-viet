@@ -1,0 +1,1 @@
+Làm rõ nút mở nội dung bằng khung, biểu tượng, mũi tên và phản hồi khi chạm. Áp dụng cho Nội dung và cấu tạo, trang OCR, giấy phép, lịch sử, từ đã lưu và ghi chú. Văn bản mô tả và bảng viết tắt giữ kiểu thông tin để đọc.

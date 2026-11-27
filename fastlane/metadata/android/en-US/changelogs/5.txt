@@ -1,0 +1,1 @@
+Improve OCR entry-boundary detection and scan-verified recovery tools. Keep multiword headwords separate from preceding entries, retain numbered senses together, and preserve saved edits. Recovery includes a workbench backup and undo history.

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hiệu đính · Từ điển Việt</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6Q10 3 16 7Q22 3 28 6V26Q22 23 16 27Q10 23 4 26ZM16 7V27" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><div><h1>Hiệu đính từ điển</h1><p id="source-label">Đang mở dữ liệu…</p></div></div>
+    <div class="stats"><span><b id="stat-queue">—</b> nhóm cần rà</span><span><b id="stat-done">—</b> mục đã duyệt</span><span class="local-dot">Cục bộ</span></div>
+    <div class="top-actions">
+      <button id="undo" title="Hoàn tác thao tác đã lưu">↶ Hoàn tác</button>
+      <button id="redo" title="Làm lại thao tác đã hoàn tác">↷ Làm lại</button>
+      <button id="export" class="primary">Xuất JSONL + SQLite</button>
+    </div>
+  </header>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="filters">
+        <label class="sr-only" for="search">Tìm mục từ</label>
+        <input id="search" type="search" placeholder="Tìm đầu mục có / không dấu…" autocomplete="off">
+        <label class="sr-only" for="queue">Hàng chờ</label>
+        <select id="queue">
+          <option value="needs">Cần rà · đã gom đầu mục</option>
+          <option value="critical">Ưu tiên lỗi cấu trúc</option>
+          <option value="homonyms">Chỉ đồng âm · xem riêng</option>
+          <option value="unreviewed">Tất cả chưa duyệt</option>
+          <option value="reviewed">Đã duyệt</option>
+          <option value="deferred">Để sau</option>
+          <option value="excluded">Đã bỏ · có thể khôi phục</option>
+          <option value="all">Toàn bộ mục từ</option>
+        </select>
+        <label class="check"><input id="body-search" type="checkbox"> Tìm cả trong giải nghĩa</label>
+        <p class="queue-hint">Đồng âm không mặc nhiên là lỗi. Các mục cùng đầu từ được xem chung để duyệt một lần.</p>
+      </div>
+      <div class="list-heading"><span id="list-count">—</span><button id="reload" class="small">Làm mới</button></div>
+      <nav id="entry-list" aria-label="Danh sách mục từ"></nav>
+      <div class="pagination"><button id="list-prev">←</button><span id="list-page">—</span><button id="list-next">→</button></div>
+      <footer><a href="/source.tar.gz">Mã nguồn · AGPL-3.0-or-later</a><span>© 2026 Từ điển Việt contributors · không có bảo đảm</span><span>Không sửa tệp OCR gốc</span></footer>
+    </aside>
+    <section class="editor-pane">
+      <div class="editor-toolbar">
+        <div><p class="eyebrow">NHÓM ĐẦU MỤC</p><h2 id="group-title">Chọn một mục để bắt đầu</h2><p id="group-meta"></p></div>
+        <div class="save-actions"><span id="save-status">Đã sẵn sàng</span><button id="save">Lưu · Ctrl S</button><button id="approve" class="primary">Duyệt nhóm &amp; tiếp</button></div>
+      </div>
+      <div id="editor" class="editor-content"><div class="empty"><span>✎</span><h3>Đọc, đối chiếu, sửa ngay một chỗ</h3><p>Chọn đầu mục bên trái. Ảnh scan hiện cạnh phần sửa, với vùng chữ được khoanh sẵn.</p></div></div>
+      <div class="editor-footer"><button id="group-prev">← Nhóm trước</button><button id="defer">Để sau</button><span>Ctrl Enter: duyệt · Alt ↑↓: đổi nhóm</span><button id="group-next">Nhóm tiếp →</button></div>
+    </section>
+    <section class="scan-pane" aria-label="Ảnh scan đối chiếu">
+      <div class="scan-toolbar"><div><p class="eyebrow">BẢN SÁCH GỐC</p><label for="scan-page">Trang PDF</label> <select id="scan-page"></select></div><button id="crop-toggle">Xem toàn trang</button></div>
+      <div class="scan-controls"><span><i class="red"></i> đầu mục <i class="teal"></i> phần nghĩa</span><div><button id="zoom-out">−</button><span id="zoom-label">100%</span><button id="zoom-in">+</button></div></div>
+      <div id="scan-viewport" class="scan-viewport"><p id="scan-placeholder">Chọn mục từ để đối chiếu.</p><img id="scan" class="zoom-100" alt="Trang scan đối chiếu, khoanh vùng mục từ" hidden></div>
+      <p class="scan-tip">Màu chỉ khoanh vị trí OCR, không khẳng định chữ đã đúng. Có thể mở toàn trang để kiểm tra mục nối cột / trang.</p>
+    </section>
+  </main>
+  <template id="entry-template">
+    <article class="entry-card">
+      <div class="entry-top"><span class="entry-number"></span><span class="entry-state"></span><span class="entry-page"></span><button class="view-scan small">Đối chiếu scan ↗</button></div>
+      <div class="flags"></div>
+      <div class="headword-fields"><label>Đầu mục<input name="headword" autocomplete="off" maxlength="300"></label><label class="homonym-field">Đồng âm<input name="homonym" type="number" min="0" step="1"></label></div>
+      <label>Giải nghĩa · giữ từ loại, ví dụ và chuyển chú<textarea name="body" rows="9" spellcheck="false"></textarea></label>
+      <label class="check"><input name="eligible" type="checkbox"> Có thể chọn cho từ của ngày / thẻ ngẫu nhiên</label>
+      <label>Ghi chú hiệu đính<textarea name="note" rows="2" placeholder="Lý do sửa hoặc chỗ cần xem lại…"></textarea></label>
+      <details><summary>So với OCR ban đầu</summary><pre class="original"></pre></details>
+      <div class="entry-actions"><button class="merge small">Ghép vào mục trước</button><button class="split small">Tách tại con trỏ</button><button class="exclude small danger">Bỏ mục này</button></div>
+    </article>
+  </template>
+</body>
+</html>

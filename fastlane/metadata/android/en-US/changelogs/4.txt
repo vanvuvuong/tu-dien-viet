@@ -1,0 +1,1 @@
+Stop old speech when switching entries or leaving the app. Read or stop definitions directly beside the text; automatic speech reads only the headword. Return from guide and license pages with Back. Separate browsing history, random jumps and ordered Next navigation, with position restored after restart.

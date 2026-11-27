@@ -1,0 +1,1 @@
+Cải thiện công cụ tách và khôi phục ranh giới mục từ OCR. Giữ các đầu mục nhiều tiếng tách khỏi mục trước, giữ các nghĩa đánh số trong cùng mục và bảo toàn bản hiệu đính đã lưu. Có sao lưu và hoàn tác khi khôi phục đầu mục bị OCR làm mất.

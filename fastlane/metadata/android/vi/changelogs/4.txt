@@ -1,0 +1,1 @@
+Đổi từ hoặc rời app sẽ dừng giọng đọc cũ. Thêm nút Đọc giải nghĩa / Dừng đọc ngay cạnh nội dung; tự đọc chỉ đọc đầu mục. Hướng dẫn và giấy phép có nút Quay lại. Ba nút Quay lại · Ngẫu nhiên · Tiếp theo tách lịch sử, nhảy từ khác và đi tiếp theo danh sách; nhớ vị trí sau khi mở lại.

@@ -1,0 +1,1 @@
+Distinguishes navigation buttons from explanatory text with outlines, icons, chevrons and touch feedback. Applies to guides, OCR pages, licenses, history, saved words and notes. Abbreviation rows remain non-interactive reference text.

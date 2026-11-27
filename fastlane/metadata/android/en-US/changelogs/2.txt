@@ -1,0 +1,1 @@
+Adds system speech, font slider, alphabet index, notes and backup. Includes abbreviation and entry-structure references. Adds a source-built F-Droid flavor with separately licensed CC0 vocabulary.

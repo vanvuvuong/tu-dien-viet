@@ -1,0 +1,33 @@
+# Template only. Generate with tools/prepare_fdroid.py after publishing the repository.
+Categories:
+  - Reading
+  - Science & Education
+License: AGPL-3.0-or-later
+SourceCode: @SOURCE@
+RepoType: git
+Repo: @REPO@
+
+Builds:
+  - versionName: '0.3.0'
+    versionCode: 6
+    commit: @COMMIT@
+    subdir: app
+    gradle:
+      - fdroid
+    gradleprops:
+      - @APPLICATION_PROPERTY@
+
+AutoUpdateMode: None
+UpdateCheckMode: None
+CurrentVersion: '0.3.0'
+CurrentVersionCode: 6
+
+MaintainerNotes: |
+  The fdroid flavor contains only the project's newly authored CC0 vocabulary
+  and reworded usage guide. User dictionaries are imported through Android's
+  document picker. The private book scan/OCR is not part of this flavor or
+  the public source archive.
+  SQLite assets are generated from tracked JSONL during the Gradle build,
+  using Debian's Python 3.11+ standard library, with no OCR/image dependencies.
+  The app uses platform APIs and the Kotlin standard library; no ad/analytics
+  or proprietary SDK is required. Optional TTS uses installed offline voices.

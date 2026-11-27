@@ -1,0 +1,65 @@
+{
+  "title": "Nội dung và cấu tạo",
+  "license": "CC0-1.0",
+  "source_note": "Lời hướng dẫn do dự án biên soạn lại; bảng ký hiệu và quy ước đã đối chiếu phần Nội dung và cấu tạo, trang PDF 10–16 của bản Hoàng Phê 2003. Giấy phép này không áp dụng cho nguyên văn cuốn sách.",
+  "abbreviations": [
+    {"symbol":"b.","meaning":"bóng; nghĩa bóng"},
+    {"symbol":"c.","meaning":"cảm từ; có thể là tổ hợp cảm từ"},
+    {"symbol":"cd.","meaning":"ca dao"},
+    {"symbol":"chm.","meaning":"chuyên môn"},
+    {"symbol":"cn.","meaning":"cũng nói"},
+    {"symbol":"cv.","meaning":"cũng viết"},
+    {"symbol":"d.","meaning":"danh từ; danh ngữ hoặc tổ hợp tương đương"},
+    {"symbol":"đ.","meaning":"đại từ hoặc tổ hợp đại từ"},
+    {"symbol":"đg.","meaning":"động từ; động ngữ hoặc tổ hợp tương đương"},
+    {"symbol":"id.","meaning":"ít dùng"},
+    {"symbol":"k.","meaning":"kết từ hoặc tổ hợp kết từ"},
+    {"symbol":"kc.","meaning":"kiểu cách"},
+    {"symbol":"kng.","meaning":"khẩu ngữ"},
+    {"symbol":"ng.","meaning":"nghĩa"},
+    {"symbol":"p.","meaning":"phụ từ"},
+    {"symbol":"ph.","meaning":"phương ngữ"},
+    {"symbol":"t.","meaning":"tính từ"},
+    {"symbol":"thgt.","meaning":"thông tục"},
+    {"symbol":"tng.","meaning":"tục ngữ"},
+    {"symbol":"tr.","meaning":"trợ từ hoặc tổ hợp trợ từ"},
+    {"symbol":"trtr.","meaning":"trang trọng"},
+    {"symbol":"vch.","meaning":"văn chương"},
+    {"symbol":"x.","meaning":"xem; tra tiếp ở mục được dẫn"}
+  ],
+  "alphabet_help": "Bảng chữ cái dùng để tra trong bản sách:\n\nA Ă Â B C D Đ E Ê F G H I J K L M N O Ô Ơ P Q R S T U Ư V W X Y Z\n\nKhi cùng phần chữ, sách xét dấu thanh theo thứ tự: không dấu → huyền → hỏi → ngã → sắc → nặng. Đơn vị so sánh là từng khối viết liền. Bởi vậy cần xét cả cách tách âm tiết, không chỉ bỏ khoảng trắng rồi so chuỗi.\n\nTrong app, Chỉ mục A–Z phân biệt A, Ă, Â; D, Đ; O, Ô, Ơ; U, Ư. Danh sách tải thêm khi cuộn. Ô tìm kiếm thông thường cho phép bỏ dấu để tra nhanh, nên có thể trả nhiều cách viết gần nhau.\n\nĐối chiếu bản sách: trang PDF 11 (XIII) và 16 (XVIII).",
+  "sections": [
+    {
+      "title": "I. Đối tượng và phạm vi của từ điển",
+      "body": "Cuốn sách phục vụ việc học, giảng dạy và tìm hiểu tiếng Việt, hướng tới cách dùng có tính chuẩn hóa.\n\nBảng từ bao quát từ ngữ phổ biến trong sinh hoạt, báo chí và văn học hiện đại; một phần phương ngữ được dùng rộng; các thuật ngữ thường gặp trong tài liệu khoa học phổ thông.\n\nSách không nhằm thu hết mọi từ cổ, tiếng lóng ít gặp, thuật ngữ chuyên sâu, tên riêng hay cách nói chỉ xuất hiện nhất thời. Vì vậy, không tìm thấy một từ không đồng nghĩa từ đó chắc chắn sai.\n\nĐối chiếu: trang PDF 10 (XII)."
+    },
+    {
+      "title": "II. Bảng từ, mục từ và chính tả",
+      "body": "Một đầu mục có thể là từ, tổ hợp cố định, thành ngữ, yếu tố cấu tạo từ, chữ viết tắt hoặc ký hiệu. Không nên mặc định đầu mục chỉ có một âm tiết.\n\nBản sách sử dụng quy ước chính tả của thời điểm biên soạn. Một số cách ghi i/y, từ phiên âm và từ vay mượn có thể khác thói quen hiện nay. Các chữ f, j, w, z cũng có mặt trong bảng tra.\n\nCó dạng phiên âm đặt trong ngoặc kép để giúp tìm từ nước ngoài qua cách đọc; đó không nhất thiết là cách viết chuẩn của từ. Một mục có thể chỉ dẫn sang dạng viết hoặc dạng dùng phổ biến hơn.\n\nDạng láy thường được ghi cuối mục sau dấu //. Nếu dạng láy đã có nghĩa riêng, nó có thể có đầu mục độc lập.\n\nĐối chiếu: trang PDF 10–11 (XII–XIII)."
+    },
+    {
+      "title": "III. Đồng âm, nhóm nghĩa và số thứ tự",
+      "body": "Các đơn vị đồng âm nhìn chung được tách thành các mục khác nhau. Đầu mục của từ thường được đặt trước các tổ hợp cố định hoặc yếu tố cấu tạo từ liên quan.\n\nKhi cần xét từ loại, thứ tự trong sách là: danh từ → động từ → tính từ → đại từ → phụ từ → kết từ → trợ từ → cảm từ. Trong cùng từ loại, sách cân nhắc nội dung nghĩa, thường đặt nghĩa cụ thể trước nghĩa trừu tượng.\n\nNhững nghĩa có liên hệ nguồn gốc hoặc ngữ nghĩa tương đối rõ có thể được gom trong cùng mục. Số La Mã I, II, III… phân nhóm; số Ả Rập 1, 2, 3… đánh dấu các nghĩa. Chúng không tự động là đầu mục mới.\n\nTrong bản OCR, I có thể bị đọc thành 1; II thành H hoặc JI. Khi hiệu đính cần đối chiếu ảnh để tránh cắt nhầm nghĩa thành từ.\n\nĐối chiếu: trang PDF 12 (XIV)."
+    },
+    {
+      "title": "IV. Cách đọc định nghĩa",
+      "body": "Phần nghĩa có thể giải thích bằng cách phân tích đặc điểm, chức năng, phạm vi dùng; cũng có thể dùng từ đồng nghĩa hoặc đối chiếu với từ trái nghĩa.\n\nKhi phải chọn thứ tự trình bày, sách thường ưu tiên nghĩa cụ thể trước trừu tượng, nghĩa đen trước nghĩa bóng, nghĩa thông thường trước nghĩa chuyên môn hay phương ngữ, nghĩa hiện hành trước nghĩa cũ.\n\nMột số chuyển nghĩa diễn ra đều đặn theo quy luật có thể không được tách hết thành các nghĩa riêng. Dạng láy cũng có thể chỉ được chú thích sắc thái như mức độ ít/nhiều, lặp lại hoặc nhấn mạnh.\n\nVì vậy, hãy đọc cả từ loại, chú thích và ví dụ; một dòng diễn giải ngắn chưa chắc bao quát mọi cách dùng.\n\nĐối chiếu: trang PDF 12–13 (XIV–XV)."
+    },
+    {
+      "title": "V. Chú thích từ loại và phạm vi sử dụng",
+      "body": "Các nhãn d., đg., t., đ., p., k., tr., c. được dùng theo nghĩa rộng, có thể áp dụng cho cả tổ hợp tương đương.\n\nChú thích trong ngoặc chỉ phong cách, phạm vi hay sắc thái dùng: cũ; ph.; vch.; trtr.; kng.; thgt.; kc.; chm.; id. Tra bảng chữ viết tắt để phân biệt chính xác.\n\nChú thích áp dụng chung cho nhiều nghĩa thường xuất hiện đầu mục sau từ loại. Nếu chỉ áp dụng cho một nghĩa, nó đứng sát phần nghĩa đó.\n\nCác chỉ dẫn như ít dùng độc lập, kết hợp hạn chế, thường dùng trong câu phủ định… nói về điều kiện kết hợp và chức năng ngữ pháp; không phải một nghĩa mới.\n\nĐối chiếu: trang PDF 13–14 (XV–XVI)."
+    },
+    {
+      "title": "VI. Chuyển chú: x., cn., cv. và Như",
+      "body": "x. nghĩa là xem: phần giải thích được đặt ở mục được dẫn. Chỉ dẫn này có thể nối một cách viết với cách viết được chọn, hoặc nối hai đơn vị đồng nghĩa.\n\ncv. nghĩa là cũng viết: lưu ý một cách viết khác.\n\ncn. nghĩa là cũng nói: lưu ý một cách gọi hoặc cách nói khác.\n\nNhư dẫn tới mục gần nghĩa, nhưng cách dùng hoặc sắc thái không nhất thiết trùng hoàn toàn. Không nên tự động gộp tất cả những mục này làm một.\n\nCác ký hiệu cn. và cv. khác nhau một chữ nhưng khác chức năng; OCR rất dễ nhầm.\n\nĐối chiếu: trang PDF 14 (XVI) và bảng ở trang 16 (XVIII)."
+    },
+    {
+      "title": "VII. Thí dụ, dạng láy và dấu hoa thị",
+      "body": "Ví dụ giúp thấy ngữ cảnh, sắc thái và khả năng kết hợp của từ. Chúng có thể là cụm từ thông dụng, câu minh họa, trích dẫn, tục ngữ hoặc ca dao.\n\nDạng láy hoặc dạng đổi âm đôi khi được dùng ngay trong ví dụ của từ gốc. Khi đọc bản OCR mất định dạng nghiêng, cần tránh nhầm một dòng ví dụ với đầu mục.\n\nDấu * ở một thành ngữ hay tổ hợp cố định trong ví dụ có thể báo rằng tổ hợp ấy có mục giải thích riêng trong từ điển. Dấu này không mặc nhiên là chú thích cuối trang.\n\nĐối chiếu: trang PDF 15 (XVII)."
+    },
+    {
+      "title": "VIII. Cách dùng ứng dụng và ghi chú",
+      "body": "Tra từ: nhập có dấu hoặc không dấu. Bật tìm trong giải nghĩa nếu cần tìm bằng nội dung. Chỉ mục A–Z cho phép duyệt theo chữ cái riêng biệt.\n\nTừ của ngày: một lựa chọn được giữ trong ngày trên điện thoại. Từ ngẫu nhiên: vuốt trái để tiếp, vuốt phải để quay lại trong vòng hiện tại.\n\nBiểu tượng ghi chú mở phần ghi riêng của bạn; ghi chú không sửa nội dung nguồn. Cài đặt có thanh cỡ chữ, giao diện, giọng đọc và sao lưu ghi chú/từ đã lưu.\n\nĐọc thành tiếng dùng bộ đọc của điện thoại và chọn giọng Việt ngoại tuyến đã cài. Chất lượng phát âm phụ thuộc giọng hệ thống; app không tự sửa lỗi OCR trước khi đọc."
+    }
+  ]
+}

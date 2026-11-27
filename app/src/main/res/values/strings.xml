@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Từ điển Việt</string>
+    <string name="daily_word">Từ của ngày</string>
+    <string name="settings">Cài đặt</string>
+    <string name="notes">Ghi chú</string>
+    <string name="guide">Nội dung và cấu tạo</string>
+    <string name="speak">Đọc thành tiếng</string>
+    <string name="edit_note">Thêm hoặc sửa ghi chú</string>
+    <string name="alphabet_index">Chỉ mục các từ · A–Z</string>
+    <string name="open_menu">Mở menu</string>
+</resources>

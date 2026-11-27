@@ -1,0 +1,1 @@
+Thêm Cài đặt với thanh cỡ chữ, giọng đọc hệ thống và chỉ mục A–Z. Thêm ghi chú, sao lưu, bảng viết tắt và Nội dung và cấu tạo. Chuẩn bị bản F-Droid với dữ liệu CC0 riêng.

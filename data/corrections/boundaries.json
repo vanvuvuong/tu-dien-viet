@@ -1,0 +1,40 @@
+[
+  {
+    "id": "hocr-28-line_28_12:0",
+    "splits": [
+      {
+        "line": "line_28_42:0",
+        "expected_text": "ăn bám đp. Có sức lao động mà không làm việc,",
+        "headword": "ăn bám",
+        "body": "đg. Có sức lao động mà không làm việc, chỉ sống nhờ vào lao động của người khác. Sống ăn bám. Không chịu đi làm, ăn bám bố mẹ.",
+        "note": "Người dùng xác nhận đây là mục độc lập; đối chiếu scan trang PDF 28, sửa đp. → đg. và bảm → bám."
+      }
+    ]
+  },
+  {
+    "id": "hocr-144-line_144_82:1",
+    "splits": [
+      {
+        "line": "line_144_98:1",
+        "expected_text": "ấm d. Từ thời trước dùng để gọi con trai",
+        "headword": "cậu ấm",
+        "ocr_prefix": "ấm",
+        "body": "d. Từ thời trước dùng để gọi con trai nhà quan. Cậu ấm, cô chiêu.",
+        "note": "Người dùng xác nhận mục độc lập; scan trang PDF 144 có cậu ấm và nhà quan, OCR làm mất cậu/nhà."
+      },
+      {
+        "line": "line_144_100:1",
+        "expected_text": "d. 1 Thực vật có rễ, thân, lá rõ rệt, hoặc vật",
+        "headword": "cây",
+        "ocr_prefix": "",
+        "note": "Người dùng xác nhận cây là một mục có sáu nghĩa. Scan PDF 144–145; OCR mất đầu mục cây và một số chữ trong nghĩa, phần nghĩa còn cần rà."
+      }
+    ]
+  },
+  {
+    "id": "hocr-133-line_133_9:0",
+    "expected_headword": "cây",
+    "headword": "cáy",
+    "note": "Đối chiếu scan trang PDF 133: cáy (loài cua), không phải cây (thực vật). Chỉ sửa đầu mục; phần nghĩa còn OCR cần rà."
+  }
+]

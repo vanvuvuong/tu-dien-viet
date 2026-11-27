@@ -1,0 +1,26 @@
+Từ điển Việt
+Copyright (C) 2026 Từ điển Việt contributors
+
+The application, original icons, scripts and review workbench are licensed
+under the GNU Affero General Public License, version 3 or (at your option)
+any later version (SPDX: AGPL-3.0-or-later). See LICENSE for the full text.
+This software comes without warranty, to the extent permitted by law.
+
+The newly authored data in data/open/entries.jsonl and the reworded guide
+app/src/common/assets/book_guide.json are dedicated under CC0-1.0.
+See LICENSES/CC0-1.0.txt and data/open/README.md.
+
+The license grants above do NOT relicense a user's dictionaries, book scans,
+OCR, corrections derived from books, notes, or private data. In particular,
+the Hoàng Phê 2003 PDF/HTML, data/samples, data/processed, data/review,
+data/reports and app/src/main/assets contain or may contain private book
+content and are excluded from the public source export and F-Droid build.
+
+Third-party components retain their own licenses. Kotlin standard library
+by JetBrains and Kotlin contributors uses Apache-2.0:
+https://github.com/JetBrains/kotlin
+The standard Gradle wrapper is also Apache-2.0. See LICENSES/Apache-2.0.txt.
+The optional OCR/image tools use PyMuPDF (AGPL-3.0) and
+Pillow (HPND); these Python libraries are not embedded in the Android APK.
+Build tools and SDKs installed under .tooling and .cache are not part of
+the distributed application source or APK.

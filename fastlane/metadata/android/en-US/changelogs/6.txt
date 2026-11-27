@@ -1,0 +1,1 @@
+Source tools now include a separately installed offline Admin flavor: autosave, edit/add/split/merge/delete entries, undo/redo and correction-file export/import. A rebuild tool merges successive phone exports while retaining stable IDs and source traces.

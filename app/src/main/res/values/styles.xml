@@ -1,0 +1,25 @@
+<resources>
+    <attr name="pageBackground" format="color" />
+    <attr name="cardBackground" format="color" />
+    <attr name="mutedTextColor" format="color" />
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#795548</item>
+        <item name="android:windowBackground">#F6F1E7</item>
+        <item name="android:textColorPrimary">#29251F</item>
+        <item name="android:textColorSecondary">#756E62</item>
+        <item name="pageBackground">#F6F1E7</item>
+        <item name="cardBackground">#FFFDF7</item>
+        <item name="mutedTextColor">#756E62</item>
+    </style>
+    <style name="AppTheme.Dark" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#D4B18A</item>
+        <item name="android:windowBackground">#1E2023</item>
+        <item name="android:textColorPrimary">#EFE7DA</item>
+        <item name="android:textColorSecondary">#BAB2A5</item>
+        <item name="pageBackground">#1E2023</item>
+        <item name="cardBackground">#292C30</item>
+        <item name="mutedTextColor">#BAB2A5</item>
+    </style>
+</resources>

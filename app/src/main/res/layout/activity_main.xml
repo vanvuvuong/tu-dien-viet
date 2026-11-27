@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="?attr/pageBackground">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="TỪ ĐIỂN VIỆT" android:textSize="23sp" android:textStyle="bold" android:fontFamily="serif" />
+            <Button android:id="@+id/menu_button" android:layout_width="48dp" android:layout_height="48dp"
+                android:minWidth="0dp" android:padding="0dp" android:text="☰" android:textSize="22sp"
+                android:contentDescription="@string/open_menu" />
+        </LinearLayout>
+        <TextView android:id="@+id/dataset_label" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Đang mở từ điển…" android:textSize="12sp" android:textColor="?attr/mutedTextColor"
+            android:paddingBottom="10dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="8dp">
+            <Button android:id="@+id/tab_search" android:layout_width="0dp" android:layout_height="76dp"
+                android:layout_weight="1" android:padding="6dp" android:minWidth="0dp" android:text="Tra từ" android:textSize="13sp" android:textAllCaps="false" />
+            <Button android:id="@+id/tab_daily" android:layout_width="0dp" android:layout_height="76dp"
+                android:layout_weight="1" android:padding="6dp" android:minWidth="0dp" android:text="@string/daily_word" android:textSize="13sp" android:textAllCaps="false" />
+            <Button android:id="@+id/tab_random" android:layout_width="0dp" android:layout_height="76dp"
+                android:layout_weight="1" android:padding="6dp" android:minWidth="0dp" android:text="Ngẫu nhiên" android:textSize="13sp" android:textAllCaps="false" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/search_pane" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:orientation="vertical">
+            <EditText android:id="@+id/query" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:hint="Nhập từ có dấu hoặc không dấu…" android:inputType="text"
+                android:maxLength="120" android:maxLines="1" android:imeOptions="actionSearch" android:importantForAutofill="no" />
+            <CheckBox android:id="@+id/search_body" android:layout_width="match_parent" android:layout_height="48dp"
+                android:text="Tìm cả trong phần giải nghĩa" android:textSize="14sp" />
+            <TextView android:id="@+id/search_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="?attr/mutedTextColor" android:textSize="13sp" android:accessibilityLiveRegion="polite"
+                android:paddingTop="4dp" android:paddingBottom="8dp" />
+            <ListView android:id="@+id/results" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="1" android:dividerHeight="1dp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/card_pane" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:orientation="vertical" android:visibility="gone">
+            <TextView android:id="@+id/card_caption" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="?attr/mutedTextColor" android:textSize="14sp" android:paddingBottom="12dp" />
+            <ScrollView android:id="@+id/card_scroll" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="1" android:fillViewport="true" android:background="?attr/cardBackground">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="20dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                        <TextView android:id="@+id/card_word" android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:textSize="36sp" android:textStyle="bold" android:fontFamily="serif" />
+                        <Button android:id="@+id/card_favorite" android:layout_width="48dp" android:layout_height="48dp"
+                            android:text="☆" android:textSize="26sp" android:minWidth="0dp" android:padding="0dp"
+                            android:contentDescription="Lưu từ yêu thích" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                        <ImageButton android:id="@+id/card_speak" android:layout_width="48dp" android:layout_height="48dp"
+                            android:src="@drawable/ic_speak" android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Đọc từ" />
+                        <ImageButton android:id="@+id/card_note" android:layout_width="48dp" android:layout_height="48dp"
+                            android:src="@drawable/ic_note" android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/edit_note" />
+                        <TextView android:id="@+id/card_note_badge" android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:textSize="12sp" android:textColor="?attr/mutedTextColor" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:text="Giải nghĩa" android:textStyle="bold" android:textSize="15sp" />
+                        <Button android:id="@+id/card_read_definition" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:minHeight="48dp" android:text="Đọc giải nghĩa" android:textAllCaps="false" android:textSize="13sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/card_body" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="20sp" android:fontFamily="serif" android:lineSpacingExtra="6dp"
+                        android:textIsSelectable="true" android:paddingTop="20dp" android:paddingBottom="20dp" />
+                    <TextView android:id="@+id/card_source" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textColor="?attr/mutedTextColor" android:textSize="12sp" />
+                </LinearLayout>
+            </ScrollView>
+            <TextView android:id="@+id/card_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:textSize="12sp" android:textColor="?attr/mutedTextColor" android:padding="10dp" />
+            <LinearLayout android:id="@+id/card_navigation" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <Button android:id="@+id/previous" android:layout_width="0dp" android:layout_height="52dp"
+                    android:layout_weight="1" android:padding="0dp" android:minWidth="0dp" android:text="← Quay lại" android:textSize="12sp" android:textAllCaps="false" />
+                <Button android:id="@+id/random_word" android:layout_width="0dp" android:layout_height="52dp"
+                    android:layout_weight="1" android:padding="0dp" android:minWidth="0dp" android:text="Ngẫu nhiên" android:textSize="12sp" android:textAllCaps="false" />
+                <Button android:id="@+id/next" android:layout_width="0dp" android:layout_height="52dp"
+                    android:layout_weight="1" android:padding="0dp" android:minWidth="0dp" android:text="Tiếp theo →" android:textSize="12sp" android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
