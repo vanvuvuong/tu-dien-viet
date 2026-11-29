@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unicodedata
@@ -15,6 +16,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent / "importer"))
 from import_ocr import build_database, read_entries, validate
+from apply_reference_notes import apply_notes, refresh_manifest
 
 FIELDS = ("headword", "body", "page", "source", "homonym", "eligible", "admin_note", "admin_reviewed")
 
@@ -113,6 +115,7 @@ def apply_mobile_edits(records, patch, previous=None):
                 restored = (previous or {}).get("_source_originals", {}).get(identifier)
                 record = dict(deepcopy(restored) if restored else {}, **after)
                 if not restored:
+                    record.pop("priority", None)
                     record.update(review_status="reviewed" if after["admin_reviewed"] else "unreviewed",
                                   review_flags=[] if after["admin_reviewed"] else ["mobile_added_check_text"])
                 result.append(record); indexed[identifier] = record; added += 1
@@ -134,6 +137,7 @@ def apply_mobile_edits(records, patch, previous=None):
                 current["review_status"] = "reviewed" if after["admin_reviewed"] else "unreviewed"
                 if after["admin_reviewed"]:
                     current["review_flags"] = []
+                    current.pop("priority", None)
             if did_update:
                 updated += 1
     if conflicts:
@@ -184,9 +188,20 @@ def main():
                 stream.write(json.dumps(record, ensure_ascii=False) + "\n")
         try:
             base = patch["base"]
-            metadata = build_database(temporary, args.assets / "dictionary.sqlite",
+            database = args.assets / "dictionary.sqlite"
+            metadata = build_database(temporary, database,
                 base.get("name", "Từ điển Việt") + " · hiệu đính trên điện thoại", base["dataset_id"],
                 license_name=base.get("license", "LicenseRef-Private-UserData"))
+            notes = ROOT / "data/review/reference_notes.json"
+            if notes.exists():
+                payload = json.loads(notes.read_text(encoding="utf-8"))
+                connection = sqlite3.connect(database)
+                try:
+                    apply_notes(connection, payload.get("notes", []))
+                    connection.commit()
+                finally:
+                    connection.close()
+            metadata["sha256"] = refresh_manifest(database)
             temporary.replace(args.output)
             state_temp = state.with_suffix(".json.tmp")
             state_temp.write_text(json.dumps(dict(patch, _source_originals=originals), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

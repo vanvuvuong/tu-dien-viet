@@ -24,6 +24,8 @@ CREATE TABLE entries (
     source TEXT NOT NULL,
     homonym INTEGER NOT NULL DEFAULT 0,
     eligible INTEGER NOT NULL DEFAULT 1,
+    priority INTEGER NOT NULL DEFAULT 5,
+    review_flags TEXT NOT NULL DEFAULT '[]',
     UNIQUE(normalized, homonym)
 );
 CREATE INDEX entries_search ON entries(search_key);
@@ -39,6 +41,20 @@ def normalized(value):
 def folded(value):
     return "".join(c for c in unicodedata.normalize("NFD", normalized(value))
                    if not unicodedata.category(c).startswith("M")).replace("đ", "d")
+
+
+CRITICAL = {"missing_body", "headword_noise", "long_headword", "long_entry_check_for_missing_boundaries"}
+
+
+def review_priority(flags):
+    flags = set(flags)
+    if flags & CRITICAL:
+        return 0
+    if "low_headword_confidence" in flags:
+        return 1
+    if flags - {"homonym_or_ocr_collision"}:
+        return 2
+    return 4 if flags else 5
 
 
 def read_entries(path):
@@ -67,12 +83,20 @@ def validate(records, dataset_id, name):
         page = entry.get("page")
         eligible = entry.get("eligible", True)
         source = entry.get("source", name)
+        flags = entry.get("review_flags", [])
+        priority = entry.get("priority")
         if type(homonym) is not int or homonym < 0:
             raise ValueError(f"Entry {index}: homonym must be a nonnegative integer")
         if page is not None and (type(page) is not int or page < 1):
             raise ValueError(f"Entry {index}: page must be a 1-based PDF page number")
         if type(eligible) is not bool or not isinstance(source, str):
             raise ValueError(f"Entry {index}: invalid eligible/source field")
+        if not isinstance(flags, list) or not all(isinstance(flag, str) for flag in flags):
+            raise ValueError(f"Entry {index}: review_flags must be a list of strings")
+        if priority is None:
+            priority = review_priority(flags)
+        if type(priority) is not int or not 0 <= priority <= 5:
+            raise ValueError(f"Entry {index}: priority must be an integer from 0 to 5")
         key = normalized(headword)
         uid = entry.get("id", hashlib.sha256(f"{dataset_id}\0{key}\0{homonym}".encode()).hexdigest()[:32])
         if not isinstance(uid, str) or not uid.strip():
@@ -81,7 +105,8 @@ def validate(records, dataset_id, name):
             raise ValueError(f"Entry {index}: duplicate '{headword}'; use distinct homonym numbers")
         seen_ids.add(uid)
         seen_words.add((key, homonym))
-        result.append((uid, headword, key, folded(headword), body, page, source, homonym, int(eligible)))
+        result.append((uid, headword, key, folded(headword), body, page, source, homonym, int(eligible),
+                       priority, json.dumps(flags, ensure_ascii=False)))
     if not result:
         raise ValueError("Dictionary must contain at least one entry")
     return sorted(result, key=lambda row: (row[2], row[7], row[0]))
@@ -96,8 +121,8 @@ def build_database(input_path, output_path, name="Từ điển tiếng Việt", 
     try:
         with sqlite3.connect(temporary) as db:
             db.executescript(SCHEMA)
-            db.executemany("INSERT INTO entries(uid,headword,normalized,search_key,body,page,source,homonym,eligible) "
-                           "VALUES(?,?,?,?,?,?,?,?,?)", records)
+            db.executemany("INSERT INTO entries(uid,headword,normalized,search_key,body,page,source,homonym,eligible,priority,review_flags) "
+                           "VALUES(?,?,?,?,?,?,?,?,?,?,?)", records)
             db.executemany("INSERT INTO entries_fts(docid,search_key,body_key) VALUES(?,?,?)",
                            [(i, row[3], folded(row[4])) for i, row in enumerate(records, 1)])
             db.commit()

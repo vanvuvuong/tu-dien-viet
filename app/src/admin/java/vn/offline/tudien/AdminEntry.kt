@@ -13,6 +13,8 @@ data class AdminEntry(
     val eligible: Boolean = false,
     val adminNote: String = "",
     val reviewed: Boolean = false,
+    val priority: Int = 5,
+    val reviewFlags: List<String> = emptyList(),
 ) {
     fun checked(): AdminEntry {
         require(id.isNotBlank() && id.length <= 300) { "ID mục từ không hợp lệ." }
@@ -20,6 +22,7 @@ data class AdminEntry(
         require(body.isNotBlank() && body.length <= 500_000) { "Cần phần giải nghĩa, tối đa 500.000 ký tự." }
         require(page == null || page > 0) { "Số trang phải lớn hơn 0 hoặc để trống." }
         require(homonym >= 0) { "Số đồng âm không được âm." }
+        require(priority in 0..5) { "Mức ưu tiên phải từ 0 đến 5." }
         require(source.length <= 20_000 && adminNote.length <= 20_000) { "Nguồn/ghi chú quá dài." }
         return copy(headword = headword.trim(), body = body.trim(), source = source.trim(), adminNote = adminNote.trim())
     }

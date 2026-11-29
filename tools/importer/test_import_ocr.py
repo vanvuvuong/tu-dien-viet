@@ -40,6 +40,19 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(info["headwords"], 2)
         self.assertEqual(info["eligible_headwords"], 1)
 
+    def test_review_priority_and_flags_are_packaged(self):
+        path, _ = self.build([
+            dict(headword="từ", body="Nghĩa.", review_flags=["low_headword_confidence"]),
+            dict(headword="sạch", body="Nghĩa.", review_flags=[]),
+        ])
+        with sqlite3.connect(path) as db:
+            self.assertEqual(db.execute("SELECT priority FROM entries WHERE headword='từ'").fetchone()[0], 1)
+            self.assertEqual(db.execute("SELECT review_flags FROM entries WHERE headword='từ'").fetchone()[0],
+                             '["low_headword_confidence"]')
+            self.assertEqual(db.execute("SELECT priority FROM entries WHERE headword='sạch'").fetchone()[0], 5)
+        with self.assertRaisesRegex(ValueError, "review_flags"):
+            self.build([dict(headword="x", body="x", review_flags="bad")])
+
     def test_bad_import_does_not_replace_existing_database(self):
         target, _ = self.build([dict(headword="am", body="Chùa nhỏ.")])
         original = target.read_bytes()

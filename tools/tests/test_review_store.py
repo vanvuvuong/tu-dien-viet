@@ -1,4 +1,5 @@
 import json
+import hashlib
 from pathlib import Path
 import sqlite3
 import sys
@@ -7,6 +8,11 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from review_store import Conflict, ReviewStore
+
+
+def database_sha256(path):
+    with open(path, "rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 class StoreTests(unittest.TestCase):
@@ -54,6 +60,20 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(result["state"], "reviewed")
         self.assertIn("áp đặt", result["original"]["body"])
         self.assertEqual(self.source.read_bytes(), self.original)
+
+    def test_export_attaches_reference_notes_from_sidecar(self):
+        (self.root / "reference_notes.json").write_text(json.dumps({
+            "notes": [dict(id="a1", headword="án", note="[Cao] Ghi chú tham chiếu.")]}),
+            encoding="utf-8")
+        result = self.store.export(self.root / "export")
+        self.assertEqual(result["notes"]["updated"], 1)
+        database = sqlite3.connect(result["database"])
+        self.addCleanup(database.close)
+        self.assertEqual(database.execute("SELECT admin_note FROM entries WHERE uid='a1'").fetchone()[0],
+                         "[Cao] Ghi chú tham chiếu.")
+        manifest = json.loads((self.root / "export" / "dictionary.json").read_text())
+        self.assertEqual(manifest["sha256"], result["sha256"])
+        self.assertEqual(manifest["sha256"], database_sha256(result["database"]))
 
     def test_group_with_another_error_is_not_duplicated_in_homonym_only_queue(self):
         with self.store.connect() as db:
@@ -108,6 +128,9 @@ class StoreTests(unittest.TestCase):
         with sqlite3.connect(result["database"]) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM entries WHERE normalized='án'").fetchone()[0], 3)
             self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            self.assertEqual(db.execute("SELECT priority FROM entries WHERE uid='a1'").fetchone()[0], 4)
+            self.assertEqual(db.execute("SELECT review_flags FROM entries WHERE uid='a1'").fetchone()[0],
+                             '["homonym_or_ocr_collision"]')
         records = [json.loads(line) for line in Path(result["jsonl"]).read_text().splitlines()]
         self.assertEqual(next(e for e in records if e["id"] == "b")["review_flags"], [])
         self.assertEqual(self.source.read_bytes(), self.original)
@@ -135,6 +158,39 @@ class StoreTests(unittest.TestCase):
             self.store._insert(db, parent, 20)
         return [dict(line="line_144_98:1", expected_text=lines[1]["text"], headword="cậu ấm", ocr_prefix="ấm"),
                 dict(line="line_144_100:1", expected_text=lines[3]["text"], headword="cây", ocr_prefix="")]
+
+    def test_reference_headword_fixes_update_groups_and_are_reversible(self):
+        result = self.store.apply_headword_fixes([
+            dict(old="án", headword="ân", source="test", reason="definition_overlap")])
+        self.assertEqual(result["updated"], 2)
+        self.assertEqual(self.editable("a1")["headword"], "ân")
+        self.assertEqual(self.editable("a2")["headword"], "ân")
+        self.assertEqual(self.editable("a1")["homonym"], 1)
+        self.assertEqual(self.editable("a2")["homonym"], 2)
+        self.assertIn("reference_fixes", self.store.group("a1")["entries"][0]["record"])
+        self.store.undo()
+        self.assertEqual(self.editable("a1")["headword"], "án")
+        self.assertEqual(self.editable("a2")["headword"], "án")
+
+    def test_reference_headword_fix_matches_exact_headword_not_case_variant(self):
+        source = self.root / "case.jsonl"
+        entries = [
+            dict(id="x1", headword="sốI", homonym=1, body="t. Nói sõi.", page=1, review_flags=[]),
+            dict(id="x2", headword="sối", homonym=2, body="d. Hàng sồi.", page=1, review_flags=[]),
+        ]
+        source.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries) + "\n", encoding="utf-8")
+        store = ReviewStore(source, self.root / "case.sqlite")
+        result = store.apply_headword_fixes([
+            dict(old="sối", headword="sồi", source="test", reason="definition_overlap")])
+        self.assertEqual(result["updated"], 1)
+        self.assertEqual(store.group("x1")["entries"][0]["record"]["headword"], "sốI")
+        self.assertEqual(store.group("x2")["entries"][0]["record"]["headword"], "sồi")
+
+    def test_reference_headword_fix_rejects_existing_target_atomically(self):
+        with self.assertRaises(Conflict):
+            self.store.apply_headword_fixes([
+                dict(old="áp đảo", headword="án", source="test", reason="definition_overlap")])
+        self.assertEqual(self.editable("b")["headword"], "áp đảo")
 
     def test_restore_missing_heads_keeps_numbered_senses_and_cross_page_continuation(self):
         boundaries = self.boundary_fixture()

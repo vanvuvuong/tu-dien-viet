@@ -1,5 +1,34 @@
 # Kiểm tra các bản phát hành
 
+## 2026-11-28 — đối chiếu tham chiếu OCR
+
+- Đối chiếu 36.864 đầu mục OCR với vntk (31.327 mục) và minhqnd v2.0.0
+  (70.511 từ tiếng Việt); 5.469 đầu mục vẫn chưa có trong tham chiếu.
+- Áp dụng **1.891 sửa đầu mục + 14 cắt khoảng trắng/dấu OCR = 1.905 mục**, giữ
+  nguyên trạng thái `unreviewed`; mọi nhóm đồng âm được đổi cùng lúc. Bộ lọc
+  theo đầu mục chính xác tránh trường hợp `sối`→`sồi` làm đổi nhầm `sốI`.
+- Gắn **1.472 ghi chú `[Cao]`** cho các mục chưa tự sửa; thêm bộ lọc **Có ghi
+  chú** và hiển thị ghi chú trong Admin. Ghi chú không tự đánh dấu đã rà.
+- Admin có menu **Cần rà bây giờ / Rà sau / Tất cả chưa rà / Đã rà / Mọi mục**,
+  sắp theo P0–P5, nút **Ngẫu nhiên** trong hàng đợi và nhãn ưu tiên/cờ ở danh sách.
+- `dictionary.sqlite`: 36.864 mục, 33.989 đầu mục, FTS và `integrity_check=ok`;
+  không có trùng `(normalized,homonym)`. SHA-256 tệp:
+  `cad2a7cef65f1c55ce8a05707cc823c55100b4cb37526919435c825b8b883b99`.
+  Dữ liệu có `priority`/`review_flags`: **3.905 mục cần rà bây giờ**,
+  **32.959 mục rà sau**, 1.472 ghi chú ưu tiên cao.
+- `assets/dictionary.json` đã được cập nhật đúng SHA-256 của
+  `assets/dictionary.sqlite` sau khi gắn ghi chú; kiểm tra trực tiếp trong cả hai
+  APK đều khớp.
+- APK Admin sha256 `a8f2ddbfdd9caa83d8b0097f257ceeb29c07618f044bf7736d47c2cc311127e3`;
+  APK local sha256 `c3d9f3e1c4779b1ff2895aefd23e50b995a08c3ec5a40d663ad0002888eb6d9e`.
+  Cả hai ký v1/v2, version 0.3.0/code 6.
+- **34 test công cụ + 9 test importer + 5 test AdminEntry** thành công; build
+  Admin/local, AndroidTest và lint thành công. Chưa chạy được UI trên thiết bị
+  vì không có `adb`/AVD.
+- Bản sao lưu trước/sau nằm trong `~/tu-dien-viet-backups/`. Khóa debug mới
+  buộc xuất dữ liệu Admin và gỡ bản cũ trước khi cài APK mới.
+
+
 ## 0.3.0 — bản Admin trên điện thoại
 
 - APK Admin **0.3.0/code 6**, 36.779 mục; ID riêng
