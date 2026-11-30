@@ -13,21 +13,17 @@ import java.io.Writer
 /** Private writable workspace; the initial base and first-touch originals survive APK updates. */
 class AdminStore private constructor(private val db: SQLiteDatabase, val base: JSONObject) {
     data class Row(val entry: AdminEntry, val changed: Boolean)
-    data class Stats(val entries: Long, val changed: Int, val canUndo: Boolean, val canRedo: Boolean,
-        val now: Int = 0, val later: Int = 0, val unreviewed: Int = 0, val reviewed: Int = 0)
+    data class Stats(val entries: Long, val changed: Int, val canUndo: Boolean, val canRedo: Boolean)
 
     fun find(id: String): AdminEntry? = db.rawQuery("SELECT $FIELDS FROM entries WHERE uid=?", arrayOf(id)).use {
         if (it.moveToFirst()) entry(it) else null
     }
 
-    fun search(query: String, modifiedOnly: Boolean = false, inBody: Boolean = false, offset: Int = 0,
-               noteOnly: Boolean = false, queue: String = "all"): List<Row> {
+    fun search(query: String, modifiedOnly: Boolean = false, inBody: Boolean = false, offset: Int = 0): List<Row> {
         val args = mutableListOf<String>()
         val key = WordLogic.folded(query)
         val where = mutableListOf<String>()
         if (modifiedOnly) where.add("uid IN (SELECT uid FROM admin_original WHERE active=1)")
-        if (noteOnly) where.add("TRIM(COALESCE(admin_note,'')) <> ''")
-        queueWhere(queue)?.let { where.add(it) }
         if (key.isNotEmpty()) {
             args.addAll(listOf(key, key + '\uFFFF'))
             var clause = "(search_key>=? AND search_key<?)"
@@ -38,24 +34,8 @@ class AdminStore private constructor(private val db: SQLiteDatabase, val base: J
         args.addAll(listOf(WordLogic.normalized(query), key))
         return db.rawQuery("SELECT $FIELDS,EXISTS(SELECT 1 FROM admin_original a WHERE a.uid=entries.uid AND a.active=1) FROM entries " +
             (if (where.isEmpty()) "" else "WHERE ${where.joinToString(" AND ")} ") +
-            "ORDER BY CASE WHEN normalized=? THEN 0 WHEN search_key=? THEN 1 ELSE 2 END,priority,normalized,homonym,uid LIMIT 81 OFFSET ${offset.coerceAtLeast(0)}",
-            args.toTypedArray()).use { cursor -> buildList { while (cursor.moveToNext()) add(Row(entry(cursor), cursor.getInt(12) == 1)) } }
-    }
-
-    fun random(queue: String = "now"): AdminEntry? {
-        val condition = queueWhere(queue) ?: "1=1"
-        return db.rawQuery("SELECT $FIELDS FROM entries WHERE $condition ORDER BY RANDOM() LIMIT 1", null).use {
-            if (it.moveToFirst()) entry(it) else null
-        }
-    }
-
-    private fun queueWhere(queue: String): String? = when (queue) {
-        "now" -> "admin_reviewed=0 AND priority<4"
-        "later" -> "admin_reviewed=0 AND priority>=4"
-        "unreviewed" -> "admin_reviewed=0"
-        "reviewed" -> "admin_reviewed=1"
-        "changed" -> "uid IN (SELECT uid FROM admin_original WHERE active=1)"
-        else -> null
+            "ORDER BY CASE WHEN normalized=? THEN 0 WHEN search_key=? THEN 1 ELSE 2 END,normalized,homonym,uid LIMIT 81 OFFSET ${offset.coerceAtLeast(0)}",
+            args.toTypedArray()).use { cursor -> buildList { while (cursor.moveToNext()) add(Row(entry(cursor), cursor.getInt(10) == 1)) } }
     }
 
     fun neighbor(id: String, direction: Int): AdminEntry? {
@@ -107,7 +87,6 @@ class AdminStore private constructor(private val db: SQLiteDatabase, val base: J
                 if (item.page == null) putNull("page") else put("page", item.page)
                 put("source", item.source); put("homonym", item.homonym); put("eligible", if (item.eligible) 1 else 0)
                 put("admin_note", item.adminNote); put("admin_reviewed", if (item.reviewed) 1 else 0)
-                put("priority", item.priority); put("review_flags", JSONArray(item.reviewFlags).toString())
             }
             val row = db.insertOrThrow("entries", null, data)
             db.execSQL("INSERT INTO entries_fts(docid,search_key,body_key) VALUES(?,?,?)",
@@ -151,13 +130,7 @@ class AdminStore private constructor(private val db: SQLiteDatabase, val base: J
 
     fun stats() = Stats(db.rawQuery("SELECT COUNT(*) FROM entries", null).use { it.moveToFirst(); it.getLong(0) },
         db.rawQuery("SELECT COUNT(*) FROM admin_original WHERE active=1", null).use { it.moveToFirst(); it.getInt(0) },
-        exists("SELECT 1 FROM admin_history WHERE undone=0 LIMIT 1"), exists("SELECT 1 FROM admin_history WHERE undone=1 LIMIT 1"),
-        count("admin_reviewed=0 AND priority<4"), count("admin_reviewed=0 AND priority>=4"),
-        count("admin_reviewed=0"), count("admin_reviewed=1"))
-
-    private fun count(where: String) = db.rawQuery("SELECT COUNT(*) FROM entries WHERE $where", null).use {
-        it.moveToFirst(); it.getInt(0)
-    }
+        exists("SELECT 1 FROM admin_history WHERE undone=0 LIMIT 1"), exists("SELECT 1 FROM admin_history WHERE undone=1 LIMIT 1"))
 
     private fun exists(sql: String) = db.rawQuery(sql, null).use { it.moveToFirst() }
     private fun meta(key: String) = db.rawQuery("SELECT value FROM admin_meta WHERE key=?", arrayOf(key)).use { it.moveToFirst(); it.getString(0) }
@@ -223,29 +196,22 @@ class AdminStore private constructor(private val db: SQLiteDatabase, val base: J
     fun close() = db.close()
 
     companion object {
-        private const val FIELDS = "uid,headword,body,page,source,homonym,eligible,admin_note,admin_reviewed,id,priority,review_flags"
+        private const val FIELDS = "uid,headword,body,page,source,homonym,eligible,admin_note,admin_reviewed,id"
         private fun entry(cursor: android.database.Cursor) = AdminEntry(cursor.getString(0), cursor.getString(1), cursor.getString(2),
             if (cursor.isNull(3)) null else cursor.getInt(3), cursor.getString(4), cursor.getInt(5), cursor.getInt(6) == 1,
-            cursor.getString(7), cursor.getInt(8) == 1, cursor.getInt(10), flags(cursor.getString(11)))
-        private fun flags(raw: String?): List<String> = if (raw.isNullOrBlank()) emptyList() else
-            runCatching { JSONArray(raw).let { array -> (0 until array.length()).map { array.getString(it) } } }.getOrDefault(emptyList())
+            cursor.getString(7), cursor.getInt(8) == 1)
         fun json(item: AdminEntry) = JSONObject().put("id", item.id).put("headword", item.headword).put("body", item.body)
             .put("page", item.page ?: JSONObject.NULL).put("source", item.source).put("homonym", item.homonym)
             .put("eligible", item.eligible).put("admin_note", item.adminNote).put("admin_reviewed", item.reviewed)
-            .put("priority", item.priority).put("review_flags", JSONArray(item.reviewFlags))
         fun parse(item: JSONObject): AdminEntry {
             require(item.opt("id") is String && item.opt("headword") is String && item.opt("body") is String)
             require(item.opt("source") is String && item.opt("eligible") is Boolean && item.opt("admin_reviewed") is Boolean)
             val homonym = item.get("homonym")
             val page = item.opt("page")
             require(homonym is Int && (page == null || page == JSONObject.NULL || page is Int))
-            val flags = item.optJSONArray("review_flags")?.let { array ->
-                (0 until array.length()).map { array.getString(it) }
-            } ?: emptyList()
             return AdminEntry(item.getString("id"), item.getString("headword"), item.getString("body"),
                 if (item.isNull("page")) null else item.getInt("page"), item.getString("source"), item.getInt("homonym"),
-                item.getBoolean("eligible"), item.optString("admin_note", ""), item.getBoolean("admin_reviewed"),
-                item.optInt("priority", 5), flags).checked()
+                item.getBoolean("eligible"), item.optString("admin_note", ""), item.getBoolean("admin_reviewed")).checked()
         }
         private fun snapshot(values: Map<String, AdminEntry?>) = JSONObject().apply {
             values.forEach { (key, value) -> put(key, value?.let(::json) ?: JSONObject.NULL) }
@@ -265,18 +231,8 @@ class AdminStore private constructor(private val db: SQLiteDatabase, val base: J
                     SQLiteDatabase.openDatabase(temporary.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
                         db.beginTransaction()
                         try {
-                            val columns = mutableSetOf<String>()
-                            db.rawQuery("PRAGMA table_info(entries)", null).use {
-                                while (it.moveToNext()) columns.add(it.getString(1))
-                            }
-                            if ("admin_note" !in columns)
-                                db.execSQL("ALTER TABLE entries ADD COLUMN admin_note TEXT NOT NULL DEFAULT ''")
-                            if ("admin_reviewed" !in columns)
-                                db.execSQL("ALTER TABLE entries ADD COLUMN admin_reviewed INTEGER NOT NULL DEFAULT 0")
-                            if ("priority" !in columns)
-                                db.execSQL("ALTER TABLE entries ADD COLUMN priority INTEGER NOT NULL DEFAULT 5")
-                            if ("review_flags" !in columns)
-                                db.execSQL("ALTER TABLE entries ADD COLUMN review_flags TEXT NOT NULL DEFAULT '[]'")
+                            db.execSQL("ALTER TABLE entries ADD COLUMN admin_note TEXT NOT NULL DEFAULT ''")
+                            db.execSQL("ALTER TABLE entries ADD COLUMN admin_reviewed INTEGER NOT NULL DEFAULT 0")
                             db.execSQL("CREATE TABLE admin_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
                             db.execSQL("INSERT INTO admin_meta VALUES('base',?)", arrayOf(info))
                             db.execSQL("INSERT INTO admin_meta VALUES('workspace_id',?)", arrayOf(java.util.UUID.randomUUID().toString()))
@@ -291,18 +247,6 @@ class AdminStore private constructor(private val db: SQLiteDatabase, val base: J
             }
             val db = SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS)
             try {
-                val columns = mutableSetOf<String>()
-                db.rawQuery("PRAGMA table_info(entries)", null).use {
-                    while (it.moveToNext()) columns.add(it.getString(1))
-                }
-                if ("admin_note" !in columns)
-                    db.execSQL("ALTER TABLE entries ADD COLUMN admin_note TEXT NOT NULL DEFAULT ''")
-                if ("admin_reviewed" !in columns)
-                    db.execSQL("ALTER TABLE entries ADD COLUMN admin_reviewed INTEGER NOT NULL DEFAULT 0")
-                if ("priority" !in columns)
-                    db.execSQL("ALTER TABLE entries ADD COLUMN priority INTEGER NOT NULL DEFAULT 5")
-                if ("review_flags" !in columns)
-                    db.execSQL("ALTER TABLE entries ADD COLUMN review_flags TEXT NOT NULL DEFAULT '[]'")
                 val base = db.rawQuery("SELECT value FROM admin_meta WHERE key='base'", null).use { it.moveToFirst(); JSONObject(it.getString(0)) }
                 return AdminStore(db, base)
             } catch (error: Exception) { db.close(); throw error }

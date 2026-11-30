@@ -8,7 +8,7 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {"LICENSE", "NOTICE", "README.md", "CHANGELOG.md", ".gitignore", "build.gradle.kts",
          "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat", "app/build.gradle.kts",
-         "app/src/main/AndroidManifest.xml", "app/src/admin/AndroidManifest.xml"}
+          "app/src/main/AndroidManifest.xml", "app/src/admin/AndroidManifest.xml"}
 DIRECTORIES = ["LICENSES", "gradle", "app/src/main/java", "app/src/main/res", "app/src/common",
                "app/src/test", "app/src/admin/java", "app/src/admin/res", "app/src/testAdmin", "app/src/androidTestAdmin",
                "tools", "data/open", "docs", "fdroid", "fastlane"]

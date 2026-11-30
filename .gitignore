@@ -13,6 +13,6 @@ data/reports/
 dist/
 /app/src/main/assets/
 /data/samples/
-/data/review/
+/data/review/*.sqlite
 /Từ điển Tiếng Việt.html
 /Từ điển Tiếng Việt.pdf

@@ -36,8 +36,6 @@ class AdminActivity : Activity() {
     private lateinit var query: EditText
     private lateinit var modified: CheckBox
     private lateinit var inBody: CheckBox
-    private lateinit var noted: CheckBox
-    private lateinit var queueButton: Button
     private lateinit var list: ListView
     private lateinit var status: TextView
     private lateinit var saveStatus: TextView
@@ -49,8 +47,6 @@ class AdminActivity : Activity() {
     private lateinit var note: EditText
     private lateinit var eligible: CheckBox
     private lateinit var reviewed: CheckBox
-    private lateinit var editorMeta: TextView
-    private var queueMode = "now"
     private val rows = mutableListOf<AdminStore.Row>()
     private val adapter = RowsAdapter()
     private var editing = false
@@ -90,18 +86,11 @@ class AdminActivity : Activity() {
         query = input("Tìm từ có dấu hoặc không dấu", 300).apply { maxLines = 1 }
         query.setText(state?.getString("query") ?: prefs.getString("query", ""))
         listPane.addView(query)
-        queueMode = state?.getString("queue") ?: prefs.getString("queue", "now") ?: "now"
-        val modes = row()
-        queueButton = button("Cần rà bây giờ") { queueMenu(it) }
-        modes.addView(queueButton, weight())
-        modes.addView(button("Ngẫu nhiên") { randomEntry() }, weight())
-        modes.addView(button("+ Thêm") { saveThen { showEditor(null) } }, weight())
-        listPane.addView(modes)
         val filters = row()
         modified = CheckBox(this).apply { text = "Đã sửa"; isChecked = state?.getBoolean("modified") ?: false }
         inBody = CheckBox(this).apply { text = "Tìm cả nghĩa"; isChecked = state?.getBoolean("inBody") ?: false }
-        noted = CheckBox(this).apply { text = "Có ghi chú"; isChecked = state?.getBoolean("noted") ?: false }
-        filters.addView(modified); filters.addView(inBody); filters.addView(noted)
+        filters.addView(modified); filters.addView(inBody)
+        filters.addView(button("+ Thêm") { saveThen { showEditor(null) } })
         listPane.addView(filters)
         list = ListView(this).apply { adapter = this@AdminActivity.adapter }
         listPane.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -119,7 +108,6 @@ class AdminActivity : Activity() {
         query.addTextChangedListener(watcher { request++; main.removeCallbacks(searchTask); main.postDelayed(searchTask, 200) })
         modified.setOnCheckedChangeListener { _, _ -> search() }
         inBody.setOnCheckedChangeListener { _, _ -> search() }
-        noted.setOnCheckedChangeListener { _, _ -> search() }
         background({ AdminStore.open(applicationContext).also { store = it } }, { loaded ->
             store = loaded
             refreshStats()
@@ -152,8 +140,6 @@ class AdminActivity : Activity() {
         numbers.addView(left, weight()); numbers.addView(right, weight()); fields.addView(numbers)
         source = field(fields, "Nguồn", 20_000, 2)
         note = field(fields, "Ghi chú hiệu đính", 20_000, 2)
-        editorMeta = label("", 12f)
-        fields.addView(editorMeta)
         reviewed = CheckBox(this).apply { text = "Đã rà mục này" }
         eligible = CheckBox(this).apply { text = "Cho phép chọn làm từ của ngày / thẻ ngẫu nhiên" }
         fields.addView(reviewed); fields.addView(eligible)
@@ -182,8 +168,7 @@ class AdminActivity : Activity() {
         val pageNumber = if (rawPage.isEmpty()) null else rawPage.toIntOrNull()
         require(rawPage.isEmpty() || pageNumber != null) { "Số trang không hợp lệ." }
         return AdminEntry(draftId, headword.text.toString(), body.text.toString(), pageNumber, source.text.toString(),
-            number, eligible.isChecked, note.text.toString(), reviewed.isChecked,
-            opened?.priority ?: 5, opened?.reviewFlags ?: emptyList()).checked()
+            number, eligible.isChecked, note.text.toString(), reviewed.isChecked).checked()
     }
 
     private fun save(then: (() -> Unit)? = null, reportErrors: Boolean = true) {
@@ -241,8 +226,6 @@ class AdminActivity : Activity() {
         eligible.isChecked = restored?.optBoolean("eligible") ?: value.eligible
         filling = false
         saveStatus.text = if (entry == null) "Mục mới · nhập đầu mục và nghĩa để tự lưu" else "Đã lưu · $id"
-        editorMeta.text = "Ưu tiên P${value.priority}" +
-            (if (value.reviewFlags.isEmpty()) "" else " · Cờ: ${value.reviewFlags.joinToString(", ")}")
         prefs.edit().putString("last_entry", id).apply()
         (body.parent.parent as? ScrollView)?.scrollTo(0, 0)
         if (restored != null) edited()
@@ -262,32 +245,6 @@ class AdminActivity : Activity() {
         editorPane.visibility = View.GONE; listPane.visibility = View.VISIBLE
         prefs.edit().remove("last_entry").apply()
         hideKeyboard(); search(); refreshStats()
-    }
-
-    private fun randomEntry() = saveThen {
-        background({ store!!.random(queueMode) }, { entry ->
-            if (entry == null) toast("Không còn mục trong danh sách này.") else showEditor(entry)
-        })
-    }
-
-    private fun queueMenu(anchor: View) {
-        val names = listOf(
-            "now" to "Cần rà bây giờ",
-            "later" to "Rà sau",
-            "unreviewed" to "Tất cả chưa rà",
-            "reviewed" to "Đã rà",
-            "changed" to "Đã sửa",
-            "all" to "Mọi mục",
-        )
-        PopupMenu(this, anchor).apply {
-            names.forEachIndexed { index, (_, label) -> menu.add(0, index, index, label) }
-            setOnMenuItemClickListener {
-                queueMode = names[it.itemId].first
-                prefs.edit().putString("queue", queueMode).apply()
-                search(); true
-            }
-            show()
-        }
     }
 
     private fun move(direction: Int) = saveThen {
@@ -372,10 +329,9 @@ class AdminActivity : Activity() {
         val expected = if (reset) ++request else request
         val offset = if (reset) 0 else rows.size
         val text = query.text.toString(); val editedOnly = modified.isChecked; val bodySearch = inBody.isChecked
-        val noteSearch = noted.isChecked
         loading = true
         prefs.edit().putString("query", text).apply()
-        background({ store!!.search(text, editedOnly, bodySearch, offset, noteSearch, queueMode) }, { found ->
+        background({ store!!.search(text, editedOnly, bodySearch, offset) }, { found ->
             if (expected != request || editing) return@background
             loading = false; hasMore = found.size > 80
             if (reset) rows.clear()
@@ -388,15 +344,7 @@ class AdminActivity : Activity() {
     private fun refreshStats() {
         if (store == null) return
         background({ store!!.stats() }, { value ->
-            queueButton.text = when (queueMode) {
-                "now" -> "Cần rà bây giờ (${value.now})"
-                "later" -> "Rà sau (${value.later})"
-                "unreviewed" -> "Tất cả chưa rà (${value.unreviewed})"
-                "reviewed" -> "Đã rà (${value.reviewed})"
-                "changed" -> "Đã sửa (${value.changed})"
-                else -> "Mọi mục (${value.entries})"
-            }
-            status.text = "${value.entries} mục · Cần rà ${value.now} · Rà sau ${value.later} · ${value.changed} đã sửa"
+            status.text = "${value.entries} mục · ${value.changed} mục có thay đổi · hoạt động offline"
         })
     }
 
@@ -415,7 +363,7 @@ class AdminActivity : Activity() {
             "Xuất toàn bộ JSONL" to { saveThen { exportPicker(true) } },
             "Nhập tệp hiệu đính" to { saveThen { importPicker() } },
             "Cách dùng" to { AlertDialog.Builder(this).setTitle("Hiệu đính trên điện thoại")
-                .setMessage("Chọn Cần rà bây giờ, Rà sau, Tất cả chưa rà hoặc Đã rà để lọc theo mức ưu tiên; Ngẫu nhiên mở một mục trong danh sách đang chọn. Tìm và chạm một mục để sửa. Thay đổi tự lưu sau khi ngừng gõ; nút Lưu và Trước/Tiếp cũng lưu ngay.\n\nP0 là lỗi nghiêm trọng, P1 đầu mục không chắc, P2 nghĩa/ranh giới yếu, P4 đồng âm, P5 bình thường. Đặt con trỏ trong giải nghĩa rồi chọn Tách để tạo mục riêng. Ghép cho phép chọn mục nhận; có Hoàn tác/Làm lại.\n\nChạm Xuất để lưu tệp JSON chỉ chứa các bản sửa. Gửi tệp đó để cập nhật dữ liệu và build lại app. Xuất toàn bộ JSONL dùng để sao lưu hoặc nhập ngay vào bản đọc.\n\nBản Admin có dữ liệu riêng, giữ bản làm việc qua các lần cập nhật APK.")
+                .setMessage("Tìm và chạm một mục để sửa. Thay đổi tự lưu sau khi ngừng gõ; nút Lưu và Trước/Tiếp cũng lưu ngay.\n\nĐặt con trỏ trong giải nghĩa rồi chọn Tách để tạo mục riêng. Ghép cho phép chọn mục nhận; có Hoàn tác/Làm lại.\n\nChạm Xuất để lưu tệp JSON chỉ chứa các bản sửa. Gửi tệp đó để cập nhật dữ liệu và build lại app. Xuất toàn bộ JSONL dùng để sao lưu hoặc nhập ngay vào bản đọc.\n\nBản Admin có dữ liệu riêng, giữ bản làm việc qua các lần cập nhật APK.")
                 .setPositiveButton("Đóng", null).show() }))
         choices.forEachIndexed { index, choice -> popup.menu.add(0, index, index, choice.first) }
         popup.setOnMenuItemClickListener { choices[it.itemId].second(); true }
@@ -462,7 +410,7 @@ class AdminActivity : Activity() {
 
     override fun onSaveInstanceState(state: Bundle) {
         state.putBoolean("editing", editing)
-        state.putString("query", query.text.toString()); state.putBoolean("modified", modified.isChecked); state.putBoolean("inBody", inBody.isChecked); state.putBoolean("noted", noted.isChecked); state.putString("queue", queueMode)
+        state.putString("query", query.text.toString()); state.putBoolean("modified", modified.isChecked); state.putBoolean("inBody", inBody.isChecked)
         if (editing) {
             state.putString("editing_id", draftId)
             state.putString("draft", JSONObject().put("headword", headword.text.toString()).put("body", body.text.toString())
@@ -509,16 +457,11 @@ class AdminActivity : Activity() {
             val row = rows[position]; val entry = row.entry
             view.minimumHeight = dp(76)
             view.findViewById<TextView>(android.R.id.text1).apply {
-                val priority = "P${entry.priority}"
-                text = "$priority · " + entry.headword + (if (entry.homonym > 0) " (${entry.homonym})" else "") + if (row.changed) "  ✎" else ""
+                text = entry.headword + (if (entry.homonym > 0) " (${entry.homonym})" else "") + if (row.changed) "  ✎" else ""
                 textSize = 21f; typeface = Typeface.SERIF
             }
             view.findViewById<TextView>(android.R.id.text2).apply {
-                val note = entry.adminNote.replace('\n', ' ').trim()
-                val flags = entry.reviewFlags.joinToString(", ").replace('_', ' ')
-                text = (if (entry.reviewed) "✓ Đã rà · " else "") +
-                    (if (flags.isNotEmpty()) "Cờ: ${flags.take(100)} · " else "") +
-                    (if (note.isNotEmpty()) "Ghi chú: ${note.take(140)} · " else "") + entry.body.replace('\n', ' ').take(150)
+                text = (if (entry.reviewed) "✓ Đã rà · " else "") + entry.body.replace('\n', ' ').take(150)
                 maxLines = 2; textSize = 13f; ellipsize = android.text.TextUtils.TruncateAt.END
             }
             return view

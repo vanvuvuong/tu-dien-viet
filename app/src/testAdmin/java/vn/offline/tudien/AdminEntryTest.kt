@@ -16,16 +16,6 @@ class AdminEntryTest {
         assertEquals("new", child.id)
     }
 
-    @Test fun reviewPriorityAndFlagsSurviveEdits() {
-        val entry = AdminEntry("a", "từ", "Nghĩa", priority = 1,
-            reviewFlags = listOf("low_headword_confidence"))
-        assertEquals(1, entry.checked().priority)
-        assertEquals(listOf("low_headword_confidence"), entry.checked().reviewFlags)
-        assertThrows(IllegalArgumentException::class.java) {
-            AdminEntry("a", "từ", "Nghĩa", priority = 6).checked()
-        }
-    }
-
     @Test fun missingOcrHeadwordDoesNotRemoveTheBeginningOfItsDefinition() {
         val old = AdminEntry("a", "cậu", "d. Nghĩa cũ. d. Từ thời trước gọi con trai nhà quan.")
         val (_, child) = old.split(old.body.indexOf("d. Từ"), "cậu ấm", "new")

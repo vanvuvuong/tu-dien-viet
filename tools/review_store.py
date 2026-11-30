@@ -269,66 +269,6 @@ class ReviewStore:
             self._audit(db, "Tách mục", before, self._snapshot(db, [identifier, new_id]))
             return new_id
 
-    def apply_headword_fixes(self, changes):
-        """Apply audited reference-driven headword changes to whole groups."""
-        if not isinstance(changes, list) or not changes or len(changes) > 5000:
-            raise ValueError("Danh sách sửa đầu mục không hợp lệ.")
-        prepared, seen = [], set()
-        for change in changes:
-            if not isinstance(change, dict):
-                raise ValueError("Mỗi thay đổi phải là một đối tượng.")
-            old, new = change.get("old"), change.get("headword")
-            if not isinstance(old, str) or not old.strip() or not isinstance(new, str) or not new.strip():
-                raise ValueError("Cần đầu mục cũ và mới.")
-            if len(new) > 300:
-                raise ValueError("Đầu mục mới vượt 300 ký tự.")
-            old_key, new_key = old, normalized(new)
-            if normalized(old) == new_key:
-                raise ValueError("Đầu mục cũ và mới trùng nhau.")
-            if old_key in seen:
-                raise ValueError(f"Đầu mục cũ lặp: {old}")
-            seen.add(old_key)
-            prepared.append((old_key, new.strip(), change.get("source", "reference"),
-                             change.get("reason", "")))
-        targets = [normalized(new) for _, new, _, _ in prepared]
-        if len(targets) != len(set(targets)):
-            raise ValueError("Nhiều đầu mục cũ cùng đổi về một đầu mục mới.")
-        with self.connect() as db:
-            rows = db.execute("SELECT * FROM entries WHERE state<>'excluded' ORDER BY ordinal").fetchall()
-            by_old, existing = {}, {}
-            for row in rows:
-                by_old.setdefault(row["headword"], []).append(row)
-                existing.setdefault(normalized(row["headword"]), []).append(row)
-            groups = []
-            for old_key, new, source, reason in prepared:
-                if old_key not in by_old:
-                    raise ValueError(f"Không tìm thấy đầu mục: {old_key}")
-                new_key = normalized(new)
-                if new_key in existing:
-                    raise Conflict(f"Đầu mục đích đã tồn tại: {new}")
-                groups.append((old_key, new, source, reason, by_old[old_key]))
-            identifiers, skipped = [], []
-            changed = [row["id"] for *_, group in groups for row in group
-                       if not any(item["state"] == "reviewed" for item in group)]
-            before = self._snapshot(db, changed)
-            for old_key, new, source, reason, group in groups:
-                if any(row["state"] == "reviewed" for row in group):
-                    skipped.extend(row["id"] for row in group if row["state"] == "reviewed")
-                    continue
-                for row in group:
-                    record = json.loads(row["record"])
-                    old_headword = record["headword"]
-                    record["headword"] = new
-                    record["reference_fixes"] = [*record.get("reference_fixes", []), dict(
-                        old_headword=old_headword, source=source, reason=reason,
-                        method="cross_check_refs")]
-                    self._update(db, row["id"], record, row["state"])
-                    identifiers.append(row["id"])
-            if identifiers:
-                self._audit(db, "Đối chiếu tham chiếu: sửa đầu mục", before,
-                            self._snapshot(db, identifiers))
-            return dict(updated=len(identifiers), skipped=skipped, ids=identifiers)
-
     def restore_boundaries(self, identifier, revision, boundaries):
         """Recover missing entries from original traces, retaining edited parent text."""
         if not isinstance(boundaries, list) or not boundaries:
@@ -411,22 +351,6 @@ class ReviewStore:
             db.execute("UPDATE changes SET undone=? WHERE id=?", (0 if redo else 1, action["id"]))
             return next(identifier for identifier, snapshot in snapshots.items() if snapshot is not None)
 
-    def _attach_review_metadata(self, target):
-        with self.connect() as db:
-            rows = db.execute("SELECT id,priority,flags FROM entries WHERE state<>'excluded'").fetchall()
-        database = sqlite3.connect(target)
-        try:
-            columns = {row[1] for row in database.execute("PRAGMA table_info(entries)")}
-            if "priority" not in columns:
-                database.execute("ALTER TABLE entries ADD COLUMN priority INTEGER NOT NULL DEFAULT 5")
-            if "review_flags" not in columns:
-                database.execute("ALTER TABLE entries ADD COLUMN review_flags TEXT NOT NULL DEFAULT '[]'")
-            database.executemany("UPDATE entries SET priority=?,review_flags=? WHERE uid=?",
-                                 [(row["priority"], row["flags"], row["id"]) for row in rows])
-            database.commit()
-        finally:
-            database.close()
-
     def export(self, directory, assets=None):
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
@@ -452,21 +376,4 @@ class ReviewStore:
             temporary.replace(output)
         target = Path(assets) / "dictionary.sqlite" if assets else directory / "dictionary.sqlite"
         metadata = build_database(output, target, "Hoàng Phê 2003 · bản hiệu đính cục bộ", "hoang-phe-2003")
-        self._attach_review_metadata(target)
-        notes_file = self.database.parent / "reference_notes.json"
-        if notes_file.exists():
-            from apply_reference_notes import apply_notes, refresh_manifest
-            payload = json.loads(notes_file.read_text(encoding="utf-8"))
-            database = sqlite3.connect(target)
-            try:
-                summary = apply_notes(database, payload.get("notes", []))
-                database.commit()
-            finally:
-                database.close()
-            metadata["notes"] = summary
-        from apply_reference_notes import refresh_manifest
-        metadata["sha256"] = refresh_manifest(target)
-        result = dict(jsonl=str(output), database=str(target), entries=metadata["entries"], sha256=metadata["sha256"])
-        if "notes" in metadata:
-            result["notes"] = metadata["notes"]
-        return result
+        return dict(jsonl=str(output), database=str(target), entries=metadata["entries"], sha256=metadata["sha256"])

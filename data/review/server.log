@@ -1,0 +1,22 @@
+OCR workbench: http://127.0.0.1:8765
+Working database: /opt/tu-dien-viet/data/review/workbench.sqlite; original JSONL is not modified.
+OCR workbench: http://127.0.0.1:8765
+Working database: /opt/tu-dien-viet/data/review/workbench.sqlite; original JSONL is not modified.
+OCR workbench: http://0.0.0.0:8765
+Working database: /opt/tu-dien-viet/data/review/workbench.sqlite; original JSONL is not modified.
+127.0.0.1 - - [19/Nov/2026 21:55:26] "GET /api/session HTTP/1.1" 403 -
+OCR workbench listening on 0.0.0.0:8765
+Working database: /opt/tu-dien-viet/data/review/workbench.sqlite; original JSONL is not modified.
+192.168.122.18 - - [19/Nov/2026 21:58:56] "GET /api/session HTTP/1.1" 200 -
+192.168.122.18 - - [19/Nov/2026 22:04:02] "GET / HTTP/1.1" 200 -
+192.168.122.18 - - [19/Nov/2026 22:04:02] "GET /app.js HTTP/1.1" 200 -
+192.168.122.18 - - [19/Nov/2026 22:04:02] "GET /style.css HTTP/1.1" 200 -
+192.168.122.18 - - [19/Nov/2026 22:04:03] "GET /api/session HTTP/1.1" 200 -
+192.168.122.18 - - [19/Nov/2026 22:04:03] "GET /api/list?q=&queue=needs&offset=0&limit=40&body=0 HTTP/1.1" 200 -
+192.168.122.18 - - [19/Nov/2026 22:04:03] "GET /api/entry?id=hocr-28-line_28_12%3A0 HTTP/1.1" 200 -
+192.168.122.18 - - [19/Nov/2026 22:04:03] "GET /api/image?id=hocr-28-line_28_12%3A0&page=28&crop=1 HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:28:45] "GET /api/session HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:28:45] "GET /api/session HTTP/1.1" 200 -
+OCR workbench listening on 0.0.0.0:8765
+Working database: /opt/tu-dien-viet/data/review/workbench.sqlite; original JSONL is not modified.
+192.168.122.18 - - [19/Nov/2026 22:28:45] "GET /api/session HTTP/1.1" 200 -

@@ -17,9 +17,9 @@ class ReleaseSourceTests(unittest.TestCase):
         paths = {p.relative_to(ROOT).as_posix() for p in source_files()}
         for required in ["LICENSE", "NOTICE", "LICENSES/CC0-1.0.txt", "LICENSES/Apache-2.0.txt", "app/build.gradle.kts",
                          "data/open/entries.jsonl", "app/src/common/assets/book_guide.json",
-                         "tools/importer/import_ocr.py", "tools/review_ui/app.js", "gradle/wrapper/gradle-wrapper.jar",
-                         "app/src/admin/java/vn/offline/tudien/AdminActivity.kt", "app/src/admin/AndroidManifest.xml",
-                         "tools/apply_mobile_edits.py"]:
+                          "tools/importer/import_ocr.py", "tools/review_ui/app.js", "gradle/wrapper/gradle-wrapper.jar",
+                          "app/src/admin/java/vn/offline/tudien/AdminActivity.kt", "app/src/admin/AndroidManifest.xml",
+                          "tools/apply_mobile_edits.py"]:
             self.assertIn(required, paths)
         for path in paths:
             self.assertFalse(path.startswith(("app/src/main/assets/", "data/processed/", "data/review/", "data/mobile/", "data/corrections/", "data/samples/", ".tooling/", ".cache/")), path)

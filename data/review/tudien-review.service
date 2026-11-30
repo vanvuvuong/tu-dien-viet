@@ -1,0 +1,13 @@
+[Unit]
+Description=Tu dien Viet OCR review workbench
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tu-dien-viet
+ExecStart=/usr/bin/python3 -B /opt/tu-dien-viet/tools/review.py --host 0.0.0.0 --port 8765 --pdf "/home/k/Ebooks/Văn học - Nghệ thuật/Từ điển Tiếng Việt.pdf"
+Environment=TUDIEN_REVIEW_TOKEN=t5PGe04jm0XvLASJdTT0L0h4kp068WNG_0UkHDxvZUg
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

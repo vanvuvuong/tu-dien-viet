@@ -1,21 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Cross-check OCR headwords against the vntk and minhqnd references; apply
-  1,891 high-confidence headword fixes and 14 OCR-noise trims while keeping all
-  entries unreviewed and preserving homonym groups.
-- Add 1,472 high-priority reference notes to the bundled Admin database, plus a
-  "Có ghi chú" filter and note preview in the Admin list.
-- Add deterministic, full-candidate reference checking, an exact-headword batch
-  fix API with target-collision guards, and note-injection tooling/tests.
-- Refresh the embedded `dictionary.json` SHA-256 after note injection so the
-  reader and Admin database integrity check accepts the packaged dictionary.
-- Add Admin priority queues for entries to check now or later, priority/flag
-  labels, queue counts, and a random-entry button. Queue metadata is preserved
-  through exports and phone-edit imports.
-
-
 ## 0.3.0 — 2026-11-21
 
 - Add a separately installed, offline Admin app (`vn.offline.tudien.admin`) for

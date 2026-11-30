@@ -4,24 +4,13 @@
 
 1. Cài **`dist/tu-dien-viet-admin.apk`**. Tên trên máy: **Từ điển Việt Admin**;
    ID `vn.offline.tudien.admin`, cài song song với bản đọc, Android 6.0 trở lên.
-2. Chọn **Cần rà bây giờ**, **Rà sau**, **Tất cả chưa rà**, **Đã rà** hoặc
-   **Mọi mục** để lọc theo mức ưu tiên; **Ngẫu nhiên** mở một mục trong danh sách
-   đang chọn. Tìm một từ có dấu/không dấu, chạm để mở và sửa **Đầu mục**,
-   **Giải nghĩa**, số đồng âm, nguồn, trang hoặc ghi chú hiệu đính.
+2. Tìm một từ có dấu/không dấu, chạm để mở và sửa **Đầu mục**, **Giải nghĩa**,
+   số đồng âm, nguồn, trang hoặc ghi chú hiệu đính.
 3. Bản sửa tự lưu sau khoảng một giây ngừng gõ, khi rời app và khi chuyển mục.
    Có nút **Lưu** để lưu ngay. **Trước/Tiếp** duyệt theo danh sách; mở lại app
    tiếp tục mục đang sửa. Bộ lọc **Đã sửa** giúp xem lại các mục có thay đổi.
 4. Chạm **Xuất**, chọn nơi lưu tệp `tu-dien-viet-hieu-dinh-….json`, rồi gửi tệp
    đó để cập nhật dữ liệu và build lại APK. Có thể xuất nhiều lần trong quá trình sửa.
-
-## Hàng đợi ưu tiên
-
-- **Cần rà bây giờ:** P0 lỗi nghiêm trọng (mục dài, đầu mục nhiễu), P1 đầu mục
-  không chắc, P2 nghĩa/ranh giới yếu. Đây là 3.905 mục trong bộ hiện tại.
-- **Rà sau:** P4 chỉ có cờ đồng âm và P5 bình thường; 32.959 mục.
-- **Có ghi chú:** 1.472 gợi ý cụ thể cho các mục chưa tự sửa.
-- Danh sách hiển thị `P0`–`P5`, cờ OCR, ghi chú và dấu `✎` cho mục đã sửa.
-  **Ngẫu nhiên** lấy một mục trong hàng đợi đang chọn để kiểm tra nhanh.
 
 ## Sửa lỗi ranh giới mục
 
@@ -40,10 +29,9 @@
 
 ## Lưu, sao lưu và cập nhật Admin
 
-Bản làm việc SQLite nằm trong vùng dữ liệu riêng của Admin. Cài đè APK cùng
-khóa ký giữ bản làm việc và các bản sửa hiện có; dữ liệu đi kèm APK chỉ được
-dùng để tạo bản làm việc lần đầu. Bản debug hiện tại dùng khóa ký mới: hãy xuất
-dữ liệu, gỡ bản cũ rồi cài APK mới. Nên giữ các tệp xuất để sao lưu ngoài điện thoại.
+Bản làm việc SQLite nằm trong vùng dữ liệu riêng của Admin. Cài đè APK Admin
+mới giữ bản làm việc và các bản sửa hiện có; dữ liệu đi kèm APK chỉ được dùng
+để tạo bản làm việc lần đầu. Nên giữ các tệp xuất để sao lưu ngoài điện thoại.
 
 - **Xuất** tạo tệp JSON gọn chứa toàn bộ các thay đổi đang có so với dữ liệu
   ban đầu của bản làm việc, gồm cả mục mới và mục xóa. Tệp sau bao gồm các sửa
