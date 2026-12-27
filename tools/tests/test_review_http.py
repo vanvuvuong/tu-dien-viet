@@ -63,6 +63,21 @@ class HttpTests(unittest.TestCase):
         error.exception.close()
         self.assertEqual(self.store.group("a")["entries"][0]["record"]["body"], "d. Đã sửa.")
 
+    def test_spell_endpoint_returns_suggestions_and_mechanical_issues(self):
+        session = json.loads(self.request("/api/session")[1])
+        headers = {"Content-Type": "application/json", "X-Review-Token": session["token"]}
+        status, body, _ = self.request("/api/spell", {"headword": "màuu", "body": "d.  Nội dung , sai,đúng."}, headers)
+        self.assertEqual(status, 200)
+        issues = json.loads(body)["issues"]
+        kinds = {issue["kind"] for issue in issues}
+        self.assertIn("unknown_word", kinds)
+        self.assertIn("double_space", kinds)
+        self.assertIn("space_before_punctuation", kinds)
+        self.assertIn("missing_space_after_punctuation", kinds)
+        suggestion = next(issue for issue in issues if issue["kind"] == "unknown_word")
+        self.assertEqual(suggestion["token"], "màuu")
+        self.assertIn("màu", suggestion["suggestions"])
+
     def test_network_listener_accepts_real_host_names(self):
         public = make_server(self.store, port=0, host="0.0.0.0")
         thread = threading.Thread(target=public.serve_forever, daemon=True)

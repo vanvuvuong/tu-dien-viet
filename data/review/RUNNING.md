@@ -18,6 +18,11 @@ Database làm việc: `data/review/workbench.sqlite`. Các thao tác đã lưu �
 qua restart. Token phiên hiện được giữ trong môi trường unit để trang đang mở
 không phải đổi phiên khi tiến trình tự chạy lại.
 
+Hàng chờ **Nghi ngờ chính tả** dùng từ điển tiếng Việt cục bộ; từ gợi ý chỉ được
+áp dụng khi bấm chọn. Các lỗi dấu cách/dấu câu cơ học có nút sửa nhanh. Bản sao
+trước lần thêm cột chính tả:
+`data/review/backups/workbench-before-spelling-live-20261213.sqlite`.
+
 Unit cố định tại `/opt/tu-dien-viet/data/review/tudien-review.service`, đã link và
 enable trong systemd người dùng. Unit khởi động cùng user manager; muốn chạy ngay
 khi VM boot dù chưa đăng nhập thì cần quản trị viên bật lingering cho user `k`.

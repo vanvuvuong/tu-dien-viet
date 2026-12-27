@@ -44,6 +44,23 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.store.listing("cai dat", "all")["total"], 1)
         self.assertEqual(self.store.listing("chuyen mon", "all", in_body=True)["total"], 1)
 
+    def test_spelling_issues_follow_saved_text_and_have_their_own_queue(self):
+        edit = self.editable("b")
+        edit["body"] = "d.  màuu , sai,đúng."
+        self.store.save([edit])
+        issues = self.store.group("b")["entries"][0]["spell_issues"]
+        kinds = {issue["kind"] for issue in issues}
+        self.assertIn("double_space", kinds)
+        self.assertIn("space_before_punctuation", kinds)
+        self.assertIn("missing_space_after_punctuation", kinds)
+        self.assertIn("unknown_word", kinds)
+        self.assertIn("b", [item["id"] for item in self.store.listing(queue="spelling")["items"]])
+        fixed = self.editable("b")
+        fixed["body"] = "d. Thuật ngữ chuyên môn."
+        self.store.save([fixed])
+        self.assertNotIn("b", [item["id"] for item in self.store.listing(queue="spelling")["items"]])
+        self.assertEqual(self.store.spell("màuu", ""), self.store.spell("màuu", ""))
+
     def test_edits_resume_and_original_file_remains_unchanged(self):
         edit = self.editable("b")
         edit["body"] = "đg. Bản đã hiệu đính."

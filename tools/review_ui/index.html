@@ -10,7 +10,7 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6Q10 3 16 7Q22 3 28 6V26Q22 23 16 27Q10 23 4 26ZM16 7V27" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><div><h1>Hiệu đính từ điển</h1><p id="source-label">Đang mở dữ liệu…</p></div></div>
-    <div class="stats"><span><b id="stat-queue">—</b> nhóm cần rà</span><span><b id="stat-done">—</b> mục đã duyệt</span><span class="local-dot">Cục bộ</span></div>
+    <div class="stats"><span><b id="stat-queue">—</b> nhóm cần rà</span><span><b id="stat-spelling">—</b> nhóm chính tả</span><span><b id="stat-done">—</b> mục đã duyệt</span><span class="local-dot">Cục bộ</span></div>
     <div class="top-actions">
       <button id="undo" title="Hoàn tác thao tác đã lưu">↶ Hoàn tác</button>
       <button id="redo" title="Làm lại thao tác đã hoàn tác">↷ Làm lại</button>
@@ -27,6 +27,7 @@
         <select id="queue">
           <option value="needs">Cần rà · đã gom đầu mục</option>
           <option value="critical">Ưu tiên lỗi cấu trúc</option>
+          <option value="spelling">Nghi ngờ chính tả</option>
           <option value="homonyms">Chỉ đồng âm · xem riêng</option>
           <option value="unreviewed">Tất cả chưa duyệt</option>
           <option value="reviewed">Đã duyệt</option>
@@ -63,6 +64,7 @@
       <div class="flags"></div>
       <div class="headword-fields"><label>Đầu mục<input name="headword" autocomplete="off" maxlength="300"></label><label class="homonym-field">Đồng âm<input name="homonym" type="number" min="0" step="1"></label></div>
       <label>Giải nghĩa · giữ từ loại, ví dụ và chuyển chú<textarea name="body" rows="9" spellcheck="false"></textarea></label>
+      <div class="spell-panel" hidden></div>
       <label class="check"><input name="eligible" type="checkbox"> Có thể chọn cho từ của ngày / thẻ ngẫu nhiên</label>
       <label>Ghi chú hiệu đính<textarea name="note" rows="2" placeholder="Lý do sửa hoặc chỗ cần xem lại…"></textarea></label>
       <details><summary>So với OCR ban đầu</summary><pre class="original"></pre></details>

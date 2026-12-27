@@ -16,3 +16,7 @@ dist/
 /data/review/*.sqlite
 /Từ điển Tiếng Việt.html
 /Từ điển Tiếng Việt.pdf
+
+# Generated local spelling lexicon
+data/review/spelling_lexicon.txt
+data/review/backups/

@@ -12,6 +12,7 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "importer"))
 from import_ocr import build_database, folded, normalized
+from spelling import issues_for_record
 
 STATES = {"unreviewed", "reviewed", "deferred", "excluded"}
 CRITICAL = {"missing_body", "headword_noise", "long_headword", "long_entry_check_for_missing_boundaries"}
@@ -47,6 +48,7 @@ class ReviewStore:
                     id TEXT PRIMARY KEY,ordinal INTEGER NOT NULL,record TEXT NOT NULL,original TEXT NOT NULL,
                     group_key TEXT NOT NULL,headword TEXT NOT NULL,headword_folded TEXT NOT NULL,
                     body_folded TEXT NOT NULL,page INTEGER NOT NULL,flags TEXT NOT NULL,
+                    spell_issues TEXT,
                     priority INTEGER NOT NULL,state TEXT NOT NULL DEFAULT 'unreviewed',revision INTEGER NOT NULL DEFAULT 1);
                 CREATE INDEX IF NOT EXISTS entry_groups ON entries(group_key);
                 CREATE INDEX IF NOT EXISTS entry_queue ON entries(state,priority,ordinal);
@@ -57,6 +59,9 @@ class ReviewStore:
             old = db.execute("SELECT value FROM meta WHERE key='source_sha256'").fetchone()
             if old and old[0] != fingerprint:
                 raise ValueError("Nguồn đã thay đổi. Dùng đường dẫn --workdb mới để giữ an toàn các bản sửa hiện có.")
+            columns = {row[1] for row in db.execute("PRAGMA table_info(entries)")}
+            if "spell_issues" not in columns:
+                db.execute("ALTER TABLE entries ADD COLUMN spell_issues TEXT")
             if old is None:
                 with self.source.open(encoding="utf-8-sig") as source:
                     for index, line in enumerate(source):
@@ -66,6 +71,7 @@ class ReviewStore:
                         record.setdefault("id", f"entry-{index}")
                         self._insert(db, record, index)
                 db.execute("INSERT INTO meta VALUES('source_sha256',?)", (fingerprint,))
+            self._backfill_spell_issues(db)
 
     @contextmanager
     def connect(self):
@@ -82,7 +88,15 @@ class ReviewStore:
         flags = record.get("review_flags", [])
         return dict(group_key=normalized(record["headword"]), headword=record["headword"],
                     headword_folded=folded(record["headword"]), body_folded=folded(record["body"]),
-                    page=record.get("page") or 0, flags=json.dumps(flags), priority=priority(flags))
+                    page=record.get("page") or 0, flags=json.dumps(flags), priority=priority(flags),
+                    spell_issues=json.dumps(issues_for_record(record), ensure_ascii=False))
+
+    @staticmethod
+    def _backfill_spell_issues(db):
+        rows = db.execute("SELECT id,record FROM entries WHERE spell_issues IS NULL").fetchall()
+        for row in rows:
+            db.execute("UPDATE entries SET spell_issues=? WHERE id=?",
+                       (json.dumps(issues_for_record(json.loads(row["record"])), ensure_ascii=False), row["id"]))
 
     def _insert(self, db, record, ordinal, state="unreviewed"):
         raw = json.dumps(record, ensure_ascii=False)
@@ -135,6 +149,8 @@ class ReviewStore:
                     (SELECT group_key FROM entries WHERE state='unreviewed' AND priority<4)
                     THEN group_key END) AS homonyms,
                 COUNT(DISTINCT CASE WHEN state='unreviewed' AND priority=0 THEN group_key END) AS critical,
+                COUNT(DISTINCT CASE WHEN state='unreviewed' AND spell_issues IS NOT NULL AND spell_issues <> '[]'
+                    THEN group_key END) AS spelling,
                 COUNT(DISTINCT group_key) AS groups,COUNT(*) AS entries FROM entries""").fetchone())
             counts.update(states=states,
                           can_undo=bool(db.execute("SELECT 1 FROM changes WHERE undone=0 LIMIT 1").fetchone()),
@@ -144,6 +160,7 @@ class ReviewStore:
     def listing(self, query="", queue="needs", offset=0, limit=40, in_body=False):
         conditions = {
             "needs": "state='unreviewed' AND priority<4", "critical": "state='unreviewed' AND priority=0",
+            "spelling": "state='unreviewed' AND spell_issues IS NOT NULL AND spell_issues <> '[]'",
             "homonyms": "state='unreviewed' AND priority=4 AND group_key NOT IN (SELECT group_key FROM entries WHERE state='unreviewed' AND priority<4)", "unreviewed": "state='unreviewed'",
             "reviewed": "state='reviewed'", "deferred": "state='deferred'", "excluded": "state='excluded'",
             "all": "state<>'excluded'",
@@ -163,6 +180,7 @@ class ReviewStore:
             total = db.execute(f"SELECT COUNT(DISTINCT group_key) FROM entries WHERE {where}", args).fetchone()[0]
             rows = db.execute(f"""SELECT MIN(id) AS id,MIN(headword) AS headword,group_key,
                 COUNT(*) AS matching_count,MIN(page) AS page,MIN(priority) AS priority,
+                SUM(CASE WHEN spell_issues IS NOT NULL AND spell_issues <> '[]' THEN 1 ELSE 0 END) AS spelling_count,
                 MIN(state) AS state,MIN(ordinal) AS ordinal FROM entries WHERE {where}
                 GROUP BY group_key ORDER BY MIN(priority),MIN(ordinal)
                 LIMIT ? OFFSET ?""", [*args, min(100, max(1, limit)), max(0, offset)]).fetchall()
@@ -181,9 +199,16 @@ class ReviewStore:
             for row in rows:
                 record = json.loads(row["record"])
                 previous = db.execute("SELECT id,headword FROM entries WHERE ordinal<? AND state<>'excluded' ORDER BY ordinal DESC LIMIT 1", (row["ordinal"],)).fetchone()
+                issues = json.loads(row["spell_issues"]) if row["spell_issues"] else issues_for_record(record)
                 result.append(dict(record=record, original=json.loads(row["original"]), state=row["state"],
-                                   revision=row["revision"], previous=dict(previous) if previous else None))
+                                   revision=row["revision"], spell_issues=issues,
+                                   previous=dict(previous) if previous else None))
             return dict(id=identifier, headword=selected["headword"], entries=result)
+
+    @staticmethod
+    def spell(headword, body):
+        from spelling import issues_for_text
+        return issues_for_text(headword, "headword") + issues_for_text(body, "body")
 
     def save(self, edits, state=None):
         if not isinstance(edits, list) or not edits or len(edits) > 100:
@@ -345,6 +370,8 @@ class ReviewStore:
                     db.execute("DELETE FROM entries WHERE id=?", (identifier,))
                     continue
                 snapshot["revision"] = current[1] + 1 if current else snapshot["revision"] + 1
+                if "spell_issues" not in snapshot:
+                    snapshot["spell_issues"] = json.dumps(issues_for_record(json.loads(snapshot["record"])), ensure_ascii=False)
                 columns = list(snapshot)
                 db.execute(f"INSERT OR REPLACE INTO entries({','.join(columns)}) VALUES({','.join('?' for _ in columns)})", list(snapshot.values()))
                 self._index(db, identifier)

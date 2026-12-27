@@ -2,6 +2,8 @@
 const $ = (id) => document.getElementById(id);
 const state = {token:'', offset:0, limit:40, items:[], total:0, group:null, scanId:null, pdf:false, crop:true, zoom:100, dirty:false, generation:0, saving:null, timer:null, busy:false, listVersion:0, openVersion:0, lastStats:null};
 const flagNames = {missing_body:'Thiếu phần nghĩa',headword_noise:'Ký tự lạ ở đầu mục',long_headword:'Đầu mục dài bất thường',long_entry_check_for_missing_boundaries:'Có thể gộp nhầm nhiều mục',low_headword_confidence:'Đầu mục OCR chưa chắc',low_text_confidence:'Nghĩa OCR chưa chắc',weak_boundary:'Ranh giới mục chưa rõ',homonym_or_ocr_collision:'Đồng âm / OCR trùng',manual_merge:'Vừa ghép · cần đọc lại',manual_split:'Vừa tách · cần đọc lại'};
+const spellNames = {unknown_word:'Từ lạ',double_space:'Dấu cách',space_before_punctuation:'Dấu cách',missing_space_after_punctuation:'Dấu câu',repeated_word:'Lặp từ',repeated_punctuation:'Lặp dấu',stray_symbol:'Ký tự OCR',unmatched_bracket:'Ngoặc',unmatched_quote:'Ngoặc kép'};
+const fieldNames = {headword:'đầu mục',body:'phần nghĩa'};
 const stateNames = {unreviewed:'Chưa duyệt',reviewed:'Đã duyệt',deferred:'Để sau',excluded:'Đã bỏ'};
 let noticeTimer;
 function notice(message, error=false) { clearTimeout(noticeTimer); $('notice').textContent=message; $('notice').classList.toggle('error',error); if(!error) noticeTimer=setTimeout(()=>{$('notice').textContent='';},6500); }
@@ -12,7 +14,7 @@ async function api(path, data) {
   if(result.stats) stats(result.stats);
   return result;
 }
-function stats(value) { state.lastStats=value;$('stat-queue').textContent=value.queue.toLocaleString('vi'); $('stat-done').textContent=(value.states.reviewed||0).toLocaleString('vi'); $('undo').disabled=state.busy||!value.can_undo; $('redo').disabled=state.busy||!value.can_redo; }
+function stats(value) { state.lastStats=value;$('stat-queue').textContent=value.queue.toLocaleString('vi'); $('stat-spelling').textContent=(value.spelling||0).toLocaleString('vi'); $('stat-done').textContent=(value.states.reviewed||0).toLocaleString('vi'); $('undo').disabled=state.busy||!value.can_undo; $('redo').disabled=state.busy||!value.can_redo; }
 function busy(value) { state.busy=value; for(const node of document.querySelectorAll('.editor-content input,.editor-content textarea,.editor-content button,#approve,#save,#defer,#export')) node.disabled=value || (Boolean(node.closest('.excluded-card')) && /INPUT|TEXTAREA/.test(node.tagName)); if(state.lastStats)stats(state.lastStats); }
 function markDirty() { state.dirty=true; state.generation++; $('save-status').textContent='Đang chờ lưu…'; clearTimeout(state.timer); state.timer=setTimeout(()=>saveDraft().catch(error=>notice(error.message,true)),850); }
 function forms() { return [...document.querySelectorAll('.entry-card[data-id]')].filter(node=>!node.classList.contains('excluded-card')); }
@@ -45,6 +47,7 @@ async function listing(selectNext=false) {
     const meta=document.createElement('span');meta.className='list-meta';
     const dot=document.createElement('i');dot.className='risk-dot risk-'+item.priority;meta.append(dot);
     const label=document.createElement('span');label.textContent=`tr. ${item.page||'?'}${item.count>1?' · '+item.count+' mục đồng âm':''}`;meta.append(label);
+    if(item.spelling_count){const spell=document.createElement('span');spell.className='spell-count';spell.textContent=`· ${item.spelling_count} chính tả`;meta.append(spell);}
     button.append(title,meta);button.addEventListener('click',()=>openGroup(item.id).catch(error=>notice(error.message,true)));container.append(button);
   }
   if(!state.items.length){const p=document.createElement('p');p.className='empty';p.textContent='Không có nhóm phù hợp. Đổi hàng chờ hoặc từ tìm kiếm.';container.append(p);}
@@ -93,7 +96,11 @@ function renderEntry(item,index,container) {
   card.querySelector('[name=eligible]').checked=Boolean(record.eligible || (item.state!=='reviewed'&&!reference));
   card.querySelector('[name=note]').value=record.review_note||'';
   card.querySelector('.original').textContent=item.original.headword+'\n\n'+item.original.body;
-  for(const input of card.querySelectorAll('input,textarea')){input.addEventListener('input',markDirty);input.addEventListener('focus',()=>selectScan(record.id));}
+  for(const input of card.querySelectorAll('input,textarea')){
+    input.addEventListener('input',()=>{markDirty();if(input.name==='headword'||input.name==='body')scheduleSpell(card);});
+    input.addEventListener('focus',()=>selectScan(record.id));
+  }
+  renderSpell(card,item.spell_issues||[]);
   card.querySelector('.merge').disabled=!item.previous;
   card.querySelector('.merge').title=item.previous?`Ghép vào “${item.previous.headword}”; có thể hoàn tác`:'Không có mục trước';
   card.querySelector('.merge').addEventListener('click',()=>mutateEntry('/api/merge',card).catch(error=>notice(error.message,true)));
@@ -108,12 +115,93 @@ function renderEntry(item,index,container) {
   });
   if(item.state==='excluded'){
     card.classList.add('excluded-card');
+    card.querySelector('.spell-panel').hidden=true;
     for(const input of card.querySelectorAll('input,textarea'))input.disabled=true;
     card.querySelector('.merge').hidden=true;card.querySelector('.split').hidden=true;
     const restore=card.querySelector('.exclude');restore.classList.remove('danger');restore.textContent='Khôi phục mục';restore.replaceWith(restore.cloneNode(true));
     card.querySelector('.exclude').addEventListener('click',()=>mutateEntry('/api/state',card,{state:'unreviewed'}).catch(error=>notice(error.message,true)));
   }
   container.append(card);
+}
+function scheduleSpell(card) {
+  clearTimeout(card._spellTimer);
+  card._spellTimer=setTimeout(()=>refreshSpell(card).catch(()=>{}),700);
+}
+async function refreshSpell(card) {
+  if(!card.isConnected||card.classList.contains('excluded-card')) return;
+  const headword=card.querySelector('[name=headword]').value;
+  const body=card.querySelector('[name=body]').value;
+  const result=await api('/api/spell',{headword,body});
+  if(!card.isConnected) return;
+  renderSpell(card,result.issues||[]);
+}
+function renderSpell(card,issues) {
+  const panel=card.querySelector('.spell-panel');
+  if(!panel) return;
+  panel.replaceChildren();
+  if(!issues.length){panel.hidden=true;return;}
+  panel.hidden=false;
+  const head=document.createElement('div');head.className='spell-panel-head';
+  const title=document.createElement('span');title.textContent=`Chính tả · ${issues.length} gợi ý`;
+  const grow=document.createElement('span');grow.className='grow';grow.textContent='Chỉ là gợi ý, không tự sửa từ.';
+  head.append(title,grow);
+  const again=document.createElement('button');again.className='small';again.textContent='Kiểm tra lại';again.addEventListener('click',()=>refreshSpell(card).catch(error=>notice(error.message,true)));head.append(again);
+  if(issues.some(issue=>issue.auto)){
+    const fix=document.createElement('button');fix.className='small';fix.textContent='Sửa lỗi cơ học';fix.addEventListener('click',()=>fixMechanical(card).catch(error=>notice(error.message,true)));head.append(fix);
+  }
+  panel.append(head);
+  const list=document.createElement('div');list.className='spell-issues';
+  for(const issue of issues){
+    const row=document.createElement('div');row.className='spell-issue';
+    const main=document.createElement('div');main.className='spell-issue-main';
+    const kind=document.createElement('span');kind.className='spell-kind';kind.textContent=spellNames[issue.kind]||issue.kind;main.append(kind,' ');
+    const where=document.createElement('span');where.textContent=`${fieldNames[issue.field]||issue.field}: `;main.append(where);
+    if(issue.token){const token=document.createElement('span');token.className='spell-token';token.textContent=issue.token;main.append(token,' ');}
+    const message=document.createElement('span');message.textContent=issue.message;main.append(message);
+    const suggestions=document.createElement('div');suggestions.className='spell-suggestions';
+    for(const suggestion of issue.suggestions||[]){
+      const button=document.createElement('button');button.type='button';button.textContent=suggestion;
+      button.addEventListener('click',()=>applySpellFix(card,issue,suggestion).catch(error=>notice(error.message,true)));
+      suggestions.append(button);
+    }
+    if(issue.replacement!==null&&issue.replacement!==undefined&&(!issue.suggestions||!issue.suggestions.length)){
+      const button=document.createElement('button');button.type='button';button.className='spell-fix';button.textContent='Sửa';
+      button.addEventListener('click',()=>applySpellFix(card,issue,issue.replacement).catch(error=>notice(error.message,true)));
+      suggestions.append(button);
+    }
+    if(suggestions.children.length)main.append(suggestions);
+    row.append(main);list.append(row);
+  }
+  panel.append(list);
+}
+async function applySpellFix(card,issue,replacement) {
+  const node=card.querySelector(`[name=${issue.field}]`);if(!node)return;
+  const current=node.value;const start=Number(issue.start);const end=Number(issue.end);
+  if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<start||end>current.length){notice('Văn bản đã thay đổi; kiểm tra lại chính tả trước khi sửa.',true);return;}
+  const expected=current.slice(start,end);
+  if(issue.token&&expected!==issue.token){notice('Vị trí đã thay đổi; kiểm tra lại chính tả trước khi sửa.',true);return;}
+  node.value=current.slice(0,start)+replacement+current.slice(end);
+  node.dispatchEvent(new Event('input',{bubbles:true}));
+  node.focus();
+  await refreshSpell(card);
+}
+async function fixMechanical(card) {
+  const result=await api('/api/spell',{headword:card.querySelector('[name=headword]').value,body:card.querySelector('[name=body]').value});
+  const byField={};
+  for(const issue of result.issues||[]) if(issue.auto&&issue.replacement!==null&&issue.replacement!==undefined) (byField[issue.field]||(byField[issue.field]=[])).push(issue);
+  let changed=0;
+  for(const [field,issues] of Object.entries(byField)){
+    const node=card.querySelector(`[name=${field}]`);if(!node)continue;
+    let text=node.value;
+    for(const issue of issues.sort((a,b)=>b.start-a.start)){
+      const expected=text.slice(issue.start,issue.end);
+      if(issue.token!==null&&issue.token!==undefined&&expected!==issue.token)continue;
+      text=text.slice(0,issue.start)+issue.replacement+text.slice(issue.end);changed++;
+    }
+    if(text!==node.value){node.value=text;node.dispatchEvent(new Event('input',{bubbles:true}));}
+  }
+  if(changed)notice(`Đã sửa ${changed} lỗi dấu cách/dấu câu cơ học.`);else notice('Không còn lỗi cơ học có thể sửa an toàn.');
+  await refreshSpell(card);
 }
 async function mutateEntry(path,card,extra={}) {
   await saveDraft();busy(true);
@@ -157,5 +245,5 @@ $('scan-page').addEventListener('change',updateImage);
 $('crop-toggle').addEventListener('click',()=>{state.crop=!state.crop;updateImage();});
 for(const [id,step]of[['zoom-out',-25],['zoom-in',25]])$(id).addEventListener('click',()=>{state.zoom=Math.max(75,Math.min(200,state.zoom+step));$('scan').className='zoom-'+state.zoom;$('zoom-label').textContent=state.zoom+'%';});
 document.addEventListener('keydown',event=>{const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();saveDraft().catch(error=>notice(error.message,true));}else if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();approve().catch(error=>notice(error.message,true));}else if(event.altKey&&['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();navigate(event.key==='ArrowDown'?1:-1).catch(error=>notice(error.message,true));}else if(!typing&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'){event.preventDefault();$(event.shiftKey?'redo':'undo').click();}});
-async function start(){const session=await api('/api/session');state.token=session.token;state.pdf=session.pdf;$('source-label').textContent=session.source+' · lưu sửa riêng trong SQLite';const remote=session.network_access??!['127.0.0.1','localhost'].includes(location.hostname);document.querySelector('.local-dot').textContent=remote?'Máy chủ riêng':'Cục bộ';$('queue').value=localStorage.getItem('review-queue')||'needs';await listing();const requested=new URLSearchParams(location.search).get('entry');if(requested)await openGroup(requested);else if(state.items.length)await openGroup(state.items[0].id);}
+async function start(){const session=await api('/api/session');state.token=session.token;state.pdf=session.pdf;stats(session.stats);$('source-label').textContent=session.source+' · lưu sửa riêng trong SQLite';const remote=session.network_access??!['127.0.0.1','localhost'].includes(location.hostname);document.querySelector('.local-dot').textContent=remote?'Máy chủ riêng':'Cục bộ';$('queue').value=localStorage.getItem('review-queue')||'needs';await listing();const requested=new URLSearchParams(location.search).get('entry');if(requested)await openGroup(requested);else if(state.items.length)await openGroup(state.items[0].id);}
 start().catch(error=>notice(error.message,true));

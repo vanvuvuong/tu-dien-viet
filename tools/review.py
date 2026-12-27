@@ -112,13 +112,24 @@ class Handler(BaseHTTPRequestHandler):
                 identifier = self.store.split(data["id"], data["revision"], data["offset"], data["headword"])
             elif route in {"/api/undo", "/api/redo"}:
                 identifier = self.store.undo(redo=route.endswith("redo"))
+            elif route == "/api/spell":
+                headword = data.get("headword", "")
+                body = data.get("body", "")
+                if not isinstance(headword, str) or not isinstance(body, str):
+                    raise ValueError("Dữ liệu kiểm tra chính tả không hợp lệ.")
+                if len(headword) > 300 or len(body) > 500_000:
+                    raise ValueError("Văn bản kiểm tra quá dài.")
+                result = {"issues": self.store.spell(headword, body)}
             elif route == "/api/export":
                 with self.server.export_lock:
                     result = self.store.export(self.store.database.parent / "export", self.assets)
             else:
                 self.respond({"error": "Not found"}, status=404)
                 return
-            self.respond(dict(id=identifier, stats=self.store.stats(), **result))
+            response = dict(id=identifier, **result)
+            if route != "/api/spell":
+                response["stats"] = self.store.stats()
+            self.respond(response)
         except Conflict as error:
             self.respond({"error": str(error)}, status=409)
         except (ValueError, KeyError) as error:
